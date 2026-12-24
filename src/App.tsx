@@ -176,12 +176,12 @@ export function App() {
     });
   }
 
-  const studentRecord = submissions.find((item) => item.student === "示例学生 A" && item.status === "已发布");
+  const studentRecord = submissions.find((item) => item.id === "s1");
 
   return (
     <div className="page">
       <Toaster position="bottom-right" />
-      <div className="banner">预览页。这里的学生、作业和错题都是示例数据，不是真实提交。</div>
+      <div className="banner">预览页。作业名称来自 Classroom 文件夹。学生账号和作业照片没有放进这个公开预览。识别结果还待老师确认。</div>
       <header className="top">
         <div>
           <h1>Aoi's English Class</h1>
@@ -202,10 +202,10 @@ export function App() {
 
       {view === "student" ? (
         <section className="panel">
-          <h2>示例学生 A</h2>
+          <h2>{studentRecord?.student} · {studentRecord?.assignment}</h2>
           <div className="stats">
-            <div className="stat"><span>已发布错题</span><strong><NumberFlow value={studentRecord?.mistakes.length ?? 0} /></strong></div>
-            <div className="stat"><span>待确认</span><strong><NumberFlow value={0} /></strong></div>
+            <div className="stat"><span>待确认错题</span><strong><NumberFlow value={studentRecord?.mistakes.length ?? 0} /></strong></div>
+            <div className="stat"><span>待确认提交</span><strong><NumberFlow value={submissions.filter((item) => item.status === "待确认").length} /></strong></div>
           </div>
           <div className="drop" {...getRootProps()}>
             <input {...getInputProps()} />
@@ -218,7 +218,7 @@ export function App() {
               ))}
             </div>
           </div>
-          <p>{studentRecord?.feedback}</p>
+          <p>{studentRecord?.draft}</p>
           <ul>
             {studentRecord?.mistakes.map((item) => <li key={item}>{item}</li>)}
           </ul>
