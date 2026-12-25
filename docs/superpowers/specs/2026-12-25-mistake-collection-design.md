@@ -119,15 +119,25 @@ Classroom 名单同步后，学生用同一 Google 邮箱登录学生页，提�
 | --- | --- |
 | 操作结果提示 | Sonner |
 | 搜索学生、作业、提交 | cmdk |
+| 预览里确认发布 | input-otp |
 | 总览和错题数量 | Number Flow |
-| 一份作业的多张照片 | Embla Carousel |
+| 团队工作台翻看照片 | Embla Carousel |
+| 学生页滑动照片 | Swiper |
 | 调整同一份提交里的照片顺序 | dnd-kit |
 | 按日期筛选 | React DayPicker |
 | 上传照片 | React Dropzone |
-| 学生、提交、错题表 | TanStack Table |
-| 状态说明、错因说明、菜单 | Floating UI |
+| 学生、提交表 | TanStack Table |
+| 状态说明 | Floating UI |
+| 页签、确认框、更多菜单 | Radix UI |
+| 错题折叠 | Headless UI |
+| 窄屏批改详情 | Vaul |
+| 工作台分栏 | React Resizable Panels |
+| 班级状态图 | Recharts |
+| 批改表单 | React Hook Form |
+| 学生、状态筛选 | React Select |
+| 批改正文 | React Markdown |
 
-`input-otp` 留给以后需要验证码输入的步骤。第一版学生用 Google 登录，不增加验证码。
+学生登录仍用 Google 账号。`input-otp` 只用于预览页确认发布，不作为学生登录方式。弹窗提示使用 Sonner。
 
 界面保持克制、清楚，并可用键盘操作。搜索面板支持键盘打开和选择。上传、确认发布、筛选都可以不用鼠标完成。
 
