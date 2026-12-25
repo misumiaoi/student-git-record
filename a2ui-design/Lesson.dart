@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:web/web.dart' as web;
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +68,10 @@ class _LessonState extends State<Lesson> {
     return Scaffold(backgroundColor:const Color(0xfff5f3ea),body:SafeArea(child:Center(child:ConstrainedBox(
       constraints:const BoxConstraints(maxWidth:520),
       child:ListView(padding:const EdgeInsets.all(20),children:[
-        const Text('MistakeHub  /  Flutter',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),
+        Row(children:[
+          const Expanded(child:Text('MistakeHub',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold))),
+          OutlinedButton(onPressed:()=>web.window.open('https://kitaku.org/mistakehub/login','_blank','noopener,noreferrer'),child:const Text('登录 ↗'))
+        ]),
         const SizedBox(height:18),
         Wrap(spacing:12,children:[for(final entry in {'ja':'日语样题','en':'英语样题'}.entries)
           OutlinedButton(onPressed:busy?null:()=>send({'sample':entry.key}),child:Text(entry.value))]),
