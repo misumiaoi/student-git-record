@@ -48,7 +48,7 @@ export default function Lesson(){
  body:has(.study),#root:has(.study){overflow:auto;height:auto;background:#f3f0e6}
  .study{color:#1f3447;min-height:100dvh;font:16px/1.6 StudySC,serif;background:radial-gradient(#77624522 .8px,transparent 1px) 0 0/16px 16px;--tv-accent:#285678;color-scheme:light}
  .study header,.study nav,.study .line{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
- .study header{background:#fffdf8;border-bottom:1px solid #d8d3c5;padding:18px 6%}
+ .study header{background:#fffdf8;border-bottom:1px solid #d8d3c5;padding:18px max(120px,12%) 18px 6%}
  .study strong.logo{font:bold 24px StudySC,serif;border-left:9px solid #b34f36;padding-left:12px}
  .study a{color:#254e71;text-decoration:underline;text-underline-offset:4px;font-size:14px}
  .study .desk{margin:6vh auto;width:min(1080px,92%)}
@@ -71,7 +71,7 @@ export default function Lesson(){
  .study summary{display:list-item}
  @media(max-width:760px){.study .spread{grid-template-columns:100%}.study .page,.study form{padding:20px}.study .desk{margin:24px auto}}
  `}</style>
- <header><strong className="logo">MistakeHub</strong><nav><a href="/flutter/">Flutter 手机版</a><a href="/catalog">Catalog</a><a href="/">Travel A2UI ↗</a></nav></header>
+ <header><strong className="logo">MistakeHub</strong><nav><a href="/flutter/">Flutter 手机版</a><a href="/catalog">Catalog</a><a href="/">Travel A2UI ↗</a><a className="tab" href="https://kitaku.org/mistakehub/login" target="_blank" rel="noopener noreferrer" style={{position:"absolute",right:"5%",top:13,textDecoration:"none"}}>登录 ↗</a></nav></header>
  <div className="desk"><small>STUDY LAB　 /　 A2UI 1.0</small>
  <div className="line"><h1>错题再练</h1><nav>{[['ja','日本語','日语样题'],['en','English','英语样题']].map(([sample,label,text])=>
  <button key={sample} disabled={busy} className="tab" aria-pressed={source===label} onClick={()=>send({sample},label!)}>{text}</button>)}</nav></div>
