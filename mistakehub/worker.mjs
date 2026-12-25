@@ -110,7 +110,7 @@ async function google(req,env,url){
    field='courseWork(id,title,alternateLink)'
   }else if(path===api+'/submissions'&&numeric(work)){
    endpoint+='/courseWork/'+work+'/studentSubmissions'
-   field='studentSubmissions(userId,state,alternateLink,assignmentSubmission(attachments(driveFile(title,alternateLink))))'
+   field='studentSubmissions(userId,state,alternateLink,assignmentSubmission(attachments(driveFile(id,title,alternateLink))))'
   }else return json({},400)
  }
  params.set('fields','nextPageToken,'+field)
