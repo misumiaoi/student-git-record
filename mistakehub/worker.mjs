@@ -39,6 +39,15 @@ function redirect(location,...cookies){
  for(const c of cookies)headers.append('Set-Cookie',c)
  return new Response(null,{status:303,headers})
 }
+async function classroomFailure(response,operation){
+ const status=[400,401,403,404,429].includes(response.status)?response.status:502
+ const payload=await response.json().catch(()=>null)
+ const reasons=payload?.error?.details?.map(d=>d.reason)||[]
+ // Never forward raw Google errors or identifiers.
+ const error=reasons.includes('SERVICE_DISABLED')?'disabled':
+  reasons.includes('ACCESS_TOKEN_SCOPE_INSUFFICIENT')?'permission':'request'
+ return json({error,operation},status)
+}
 async function google(req,env,url){
  const path=url.pathname
  if(url.origin!==site)return json({},403)
@@ -53,7 +62,7 @@ async function google(req,env,url){
  if(path===auth){
   const state=random(),verifier=random(),lang=url.searchParams.get('lang')==='en'?'en':'zh'
   const params=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:callback,
-   response_type:'code',scope:scopes.join(' '),state,prompt:'select_account',
+   response_type:'code',scope:scopes.join(' '),state,prompt:url.searchParams.get('consent')==='1'?'select_account consent':'select_account',
    code_challenge_method:'S256',code_challenge:encode(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(verifier))))})
   return redirect('https://accounts.google.com/o/oauth2/v2/auth?'+params,await seal(env,'state',{state,verifier,lang},600))
  }
@@ -68,8 +77,9 @@ async function google(req,env,url){
     grant_type:'authorization_code',client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,
     redirect_uri:callback,code_verifier:flow.verifier,code:url.searchParams.get('code')})})
    if(!res.ok)return fail('exchange')
-   const {access_token:token,expires_in,scope}=await res.json()
-   if(!token||!scopes.slice(2).every(s=>scope?.split(' ').includes(s)))return fail('scope')
+   const {access_token:token,expires_in}=await res.json()
+   // OAuth responses may omit scope. Classroom enforces permissions on each read.
+   if(!token||!Number.isFinite(expires_in)||expires_in<=30)return fail('exchange')
    const profile=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+token}})
    const user=await profile.json()
    if(!profile.ok||user.email_verified!==true||user.email?.toLowerCase()!==env.MH_TEACHER_EMAIL.toLowerCase())return fail('account')
@@ -90,7 +100,7 @@ async function google(req,env,url){
  }else{
   if(!numeric(id))return json({},400)
   const teacher=await fetch(root+'/'+id+'/teachers/me?fields=userId',{headers})
-  if(!teacher.ok)return json({},teacher.status===401?401:403)
+  if(!teacher.ok)return classroomFailure(teacher,'teacher')
   endpoint+='/'+id
   if(path===api+'/students'){
    endpoint+='/students'
@@ -106,7 +116,7 @@ async function google(req,env,url){
  params.set('fields','nextPageToken,'+field)
  if(url.searchParams.has('page'))params.set('pageToken',url.searchParams.get('page'))
  const result=await fetch(endpoint+'?'+params,{headers})
- if(!result.ok)return json({},[400,401,403,429].includes(result.status)?result.status:502)
+ if(!result.ok)return classroomFailure(result,path.slice(api.length+1))
  return json(await result.json())
 }
 
