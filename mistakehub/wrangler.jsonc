@@ -1,0 +1,11 @@
+{
+  "name":"kitaku-mistakehub",
+  "main":"worker.mjs",
+  "compatibility_date":"2025-06-01",
+  "workers_dev":false,
+  "routes":[
+    {"pattern":"kitaku.org/mistakehub","zone_name":"kitaku.org"},
+    {"pattern":"kitaku.org/mistakehub/*","zone_name":"kitaku.org"}
+  ],
+  "rules":[{"type":"Text","globs":["**/*.html"],"fallthrough":true}]
+}

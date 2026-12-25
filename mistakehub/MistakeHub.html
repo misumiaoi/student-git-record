@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MistakeHub</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#20364c;--blue:#254f76;--red:#ad4032;--line:#ded9cd;--muted:#666760;--paper:#fffdf7}
+body{margin:0;color:var(--ink);font:16px/1.55 system-ui,sans-serif;background:radial-gradient(#897f6724 .8px,transparent 1px) 0 0/16px 16px,#f3f0e7}
+header{background:#fffdf7ed;border-bottom:1px solid #d7d2c5;box-shadow:0 2px 5px #6246130a}
+.wrap,main{width:min(1112px,92%);margin:auto}
+.wrap,.flex,nav,.row,.brand,.btn{display:flex;align-items:center;gap:14px}
+.wrap,.between{justify-content:space-between}
+.wrap{min-height:76px}
+a{color:inherit;text-decoration:none}
+.brand{font:bold 25px Georgia;letter-spacing:-1px;gap:10px}
+.logo{width:30px;height:35px;background:linear-gradient(90deg,#163049 13%,#52708b 15%,#244969 20%);border-radius:3px 6px 6px 3px;box-shadow:inset 0 -3px #ddd5c0,0 2px 2px #0003;position:relative}
+.logo:before{content:'';position:absolute;right:6px;width:7px;height:18px;background:#dd6248;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+nav{gap:4px}
+nav a,.icon{padding:10px 13px;color:#515952;font-size:15px;border-radius:7px;display:flex;justify-content:center;align-items:center;gap:6px}
+nav [aria-current],.icon[aria-current]{background:#e1e8ec;color:#193d60;box-shadow:inset 0 1px 3px #172d441f;font-weight:650}
+nav a:hover,.icon:hover,.row:hover{background-color:#edece4}
+svg{flex:none;vertical-align:middle}
+.btn,button,select,input{border:1px solid #cec9bc;border-radius:8px;padding:10px 15px;font:inherit;color:inherit;background:#fffef9;max-width:100%}
+.btn,button,select{cursor:pointer;box-shadow:0 2px #c8c1af,0 3px 5px #362a1312;display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.primary{background:linear-gradient(#345e84,#22496c);color:white;border-color:#193b5b;box-shadow:inset 0 1px #ffffff50,0 3px #122d46,0 5px 8px #162a4033;padding:12px 21px}
+.btn:hover,button:hover{filter:brightness(.96)}
+.btn:active,button:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #0003}
+:focus-visible{outline:3px solid #337bbc;outline-offset:3px}
+main{padding:38px 0 60px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(32px,4vw,46px)/1.25 Georgia,"Songti SC",serif;letter-spacing:-.03em;margin:10px 0}
+h2{font-size:20px}h3{font-size:17px}
+small,p,.sub,footer{color:var(--muted);font-size:14px}
+.eyebrow{font:bold 12px monospace;letter-spacing:2px;color:#925034}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:38px 5%;border:1px solid #d7cfbb;border-radius:14px;background:linear-gradient(90deg,#fffcf4 28%,transparent 75%),repeating-linear-gradient(#8095991c 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#8095991c 0 1px,transparent 1px 24px),#f9f5e9;box-shadow:0 3px 0 #fffcf5,0 4px 1px #ccc4b3,0 9px 14px #47351a0a}
+.hero p{font-size:16px;margin:12px 0 24px;max-width:54%}
+.hero b{color:var(--red)}
+.art{position:absolute;right:1%;top:50%;transform:translateY(-50%);width:45%;z-index:-1}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:28px;margin-top:34px;align-items:start}
+.sheet{min-width:0;background:var(--paper);border:1px solid #d8d2c4;border-radius:10px;padding:26px;box-shadow:0 2px 2px #3a321511,0 5px 12px #43381709}
+.head{padding-bottom:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.link{font-size:14px;font-weight:600;color:var(--blue)}
+.link:hover{text-decoration:underline}
+.row{padding:22px 4px;border-bottom:1px dashed #d8d3c8}
+.row:last-child{border:0;padding-bottom:10px}
+.row div{min-width:0;overflow-wrap:anywhere}
+.row div:first-of-type{flex:1}
+.badge{background:#f7e2d8;color:#923b2e;font:bold 20px Georgia,serif;width:48px;height:52px;display:grid;place-items:center;border-radius:3px 7px 7px 3px;border-left:5px double #d29985;box-shadow:0 2px #c9ad94;flex:none}
+.blue{background:#dce8ee;color:#264c69;border-color:#83a3b5}
+.mark{color:#95412c;font-size:13px;border:1px solid #dca994;border-radius:4px;padding:3px 8px;transform:rotate(-3deg);white-space:nowrap}
+.ok{color:#33644f;border-color:#84ab98}
+.folder{position:relative;background:linear-gradient(115deg,#f7ead1,#efe0c3);border-color:#d7c5a4}
+.folder:before{content:'';position:absolute;top:-11px;left:12px;background:#d6bb8d;width:32%;height:11px;border-radius:8px 16px 0 0;z-index:-1}
+.track{height:12px;border-radius:8px;background:#dacbae;box-shadow:inset 0 2px 3px #593d1e40;margin:15px 0}
+.track i{display:block;height:100%;background:#44715e;border-radius:8px}
+.count{font:36px Georgia}
+footer{margin-top:32px;border-top:1px solid #cec8b8;padding-top:16px;font-size:13px;flex-wrap:wrap}
+.paper{position:relative;padding:48px 8%;background:linear-gradient(90deg,transparent 5%,#dd776a55 5% calc(5% + 1px),transparent 0),repeating-linear-gradient(#fffef9 0 35px,#cad8e1 35px 36px);box-shadow:0 3px white,0 4px #c9bfae,0 7px white,0 9px 12px #38260d21;border-radius:3px}
+.paper:before{content:'';position:absolute;left:37%;top:-12px;width:26%;height:30px;transform:rotate(-4deg);background:repeating-linear-gradient(45deg,#d2ad5270 0 5px,#eac56870 5px 10px)}
+.question{font:23px/36px Georgia,serif;margin:36px 0;overflow-wrap:anywhere}
+.answer{font:italic 26px/36px Georgia,serif;color:#235087;margin-left:10px}
+.red{color:var(--red)}
+label{display:block;margin:16px 0;font-size:14px}
+input{width:100%;margin-top:5px;box-shadow:inset 0 2px 4px #382b1712;font-size:16px}
+.actions{flex-wrap:wrap;margin-top:22px}
+output{display:block;margin-top:14px}
+@media(max-width:975px){.wrap{flex-wrap:wrap;padding:14px 0;gap:10px}nav{order:3;width:100%;justify-content:space-between}nav a{padding:10px 6px}.grid{gap:18px}.sheet{padding:20px}}
+@media(max-width:760px){.grid{grid-template-columns:100%;gap:28px}.hero p{max-width:100%}.art{width:min(39%,150px);right:-1%;top:24%}.hero{padding:28px 20px}.hero h1{max-width:70%;font-size:29px}.hero p{margin-top:26px}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{font-size:14px}.brand{font-size:21px}.flex{gap:9px}main{padding-top:24px}.row{gap:9px}.row>svg{display:none}.badge{width:38px;height:44px}.mark{padding:3px;font-size:12px}.icon{padding:9px}.sheet{padding:16px}.paper{padding:36px 9%}.eyebrow{letter-spacing:1px}.question{font-size:20px}}
+main:has(.finder){width:min(1540px,96%);padding-top:22px}
+#app:has(.finder) h1{font-size:30px;margin-bottom:18px}
+#live.finder{padding:0;overflow:hidden;font-size:14px}
+.finder .toolbar,.finder .tools,.trail{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.finder .toolbar{background:linear-gradient(#fffdf9,#f4f0e6);padding:10px 16px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.trail{flex:1;min-width:0;color:#857964}
+.finder button,.finder select,.finder input{font-size:14px;padding:7px 9px;min-height:36px;font-weight:500}
+.finder .plain{background:none;border:0;box-shadow:none;padding:5px;text-align:left;display:flex;justify-content:flex-start;color:var(--blue);white-space:normal;overflow-wrap:anywhere}
+.finder .plain:hover{background:#e8edf1}
+.finder :focus-visible{outline-offset:-3px}
+.trail .plain{max-width:200px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.columns{display:grid;grid-template-columns:16% 20% 34% 30%;height:clamp(480px,66vh,850px)}
+.pane{min-width:0;overflow:auto;border-right:1px solid var(--line);background:#fffefa;scrollbar-width:thin}
+.pane:first-child,.pane:last-child{background:#f9f7f0}
+.pane:last-child{border:0}
+.pane h2{font-size:14px;color:#525952;letter-spacing:.03em;background:#f4f1e9;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.pane .plain.pick{width:calc(100% - 12px);margin:5px 6px;padding:10px 9px;gap:8px;line-height:1.45;color:var(--ink)}
+.pick svg{color:#ac7733}
+.pick:after{content:'›';margin-left:auto;color:#687888;font-size:18px}
+.pick[aria-pressed=true],.finder tr.selected{background:#dce9f3!important;box-shadow:inset 3px 0 #37658d!important}
+.pick[aria-pressed=true]{font-weight:650!important}
+.pane p,.pane details,.finder .tools{padding:12px 14px}
+.pane summary{cursor:pointer;color:var(--blue)}
+.finder input{flex:1;min-width:90px;width:100px;margin:0}
+.finder table{width:100%;border-collapse:collapse;table-layout:fixed}
+.finder th,.finder td{text-align:left;padding:8px 6px;border-bottom:1px solid #e9e6dc}
+.finder th{background:#f4f4ee;position:sticky;top:47px;z-index:1}
+.finder th:first-child{width:43%}
+.finder th:last-child,.finder td:last-child{width:20%;text-align:center}
+.finder th button.plain{color:#545b60;font-size:13px;padding:2px}
+.finder tbody tr{cursor:pointer}
+.finder tbody tr:hover{background:#eff3f6}
+.finder td button.plain{width:100%;font-weight:600}
+.state{background:#edeae3;color:#575752;font-size:12px;border-radius:5px;padding:4px 7px;display:inline-block}
+.state.TURNED_IN{background:#d8eee4;color:#225c42}
+.state.RETURNED{background:#e3eaf9;color:#315685}
+.fileview{padding:14px}
+.fileview iframe{width:100%;height:clamp(260px,36vh,480px);background:white;border:1px solid var(--line);border-radius:6px;margin:12px 0}
+.fileview .link{display:block;margin:8px 0}
+.fileview .tools{padding:8px 0;justify-content:space-between}
+.finder button:disabled{opacity:.5;cursor:default}
+.pane .hint{padding:42px 14px;color:var(--muted);text-align:center}
+@media(max-width:1120px){
+.columns{grid-template-columns:26% 30% 44%}
+.columns[data-level="3"]{grid-template-columns:23% 38% 39%}
+.columns[data-level="3"] .pane:first-child,.columns:not([data-level="3"]) .pane:last-child{display:none}
+}
+@media(max-width:800px){
+.columns{display:block;height:64dvh;min-height:380px}
+.columns .pane{height:100%;border:0}
+.columns .pane:not(.current){display:none}
+.finder .toolbar{padding:8px}
+.trail{flex-basis:100%;gap:2px}
+.trail .plain{max-width:125px}
+.finder .tools{padding:9px}
+.finder th,.finder td{padding:6px 3px}
+.finder button{min-height:42px}
+}
+#account{position:relative;z-index:10;white-space:nowrap}
+#account summary{list-style:none;cursor:pointer}
+#account summary::-webkit-details-marker{display:none}
+#account .sheet{position:absolute;right:0;top:calc(100% + 10px);padding:14px;min-width:160px;display:grid;gap:12px}
+#account .sheet a{padding:6px}
+#account button{width:100%}
+#app.signin{max-width:460px;margin:7vh auto;text-align:center}
+.signin .actions{margin:24px auto 4px}
+.signin .sheet{padding:32px 20px}
+@media(max-width:1100px){.wrap{flex-wrap:wrap;padding:12px 0;gap:8px}nav{order:3;width:100%;justify-content:space-between}}
+@media(max-width:540px){#bar>.flex{gap:5px}#bar .brand{font-size:18px;gap:5px}#bar .logo{width:21px;height:28px}#bar .btn,#bar .icon{padding:9px 7px;font-size:13px}#bar>.flex{margin-left:auto}}
+</style>
+<header><div class="wrap" id="bar"></div></header>
+<main><div id="app"></div><footer class="flex between" id="foot"></footer></main>
+<template id="stationery">
+<svg class="art" viewBox="0 0 480 310" aria-hidden="true">
+<defs>
+ <filter id="lift" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="6" stdDeviation="4" flood-opacity=".24" flood-color="#452c17"/></filter>
+ <pattern id="linen" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3M0 0V3" stroke="white" opacity=".12"/></pattern>
+ <linearGradient id="cloth"><stop stop-color="#112c46"/><stop offset=".05" stop-color="#42607b"/><stop offset=".09" stop-color="#1b344c"/><stop offset=".13" stop-color="#345570"/><stop offset="1" stop-color="#19364e"/></linearGradient>
+</defs>
+<g filter="url(#lift)" transform="rotate(11 246 150)">
+<rect x="135" y="35" width="192" height="247" rx="8" fill="#173044"/>
+<rect x="137" y="33" width="188" height="244" rx="6" fill="#f8ebcd" stroke="#b09f87"/>
+<path fill="#dc684c" d="M262 268h15v34l-8-7-7 7z"/>
+<rect x="318" y="72" width="27" height="36" rx="4" fill="#d76950"/>
+<rect x="318" y="114" width="27" height="36" rx="4" fill="#efbb55"/>
+<rect x="318" y="156" width="27" height="36" rx="4" fill="#78a391"/>
+<rect x="131" y="26" width="195" height="244" rx="7" fill="url(#cloth)"/>
+<rect x="131" y="26" width="195" height="244" rx="7" fill="url(#linen)"/>
+<path d="M156 29V266" stroke="#d5c695" stroke-dasharray="3 3" opacity=".6"/>
+<rect x="177" y="77" width="110" height="82" rx="2" fill="#fff9e8"/>
+<rect x="181" y="81" width="102" height="74" fill="none" stroke="#bdb299"/>
+<text x="232" y="113" text-anchor="middle" fill="#263d51" font-size="19" font-family="serif">復習ノート</text>
+<path d="M193 124H271" stroke="#bdb299"/>
+<text x="232" y="141" text-anchor="middle" fill="#526071" font-size="9" letter-spacing="2">VOL. 01</text>
+<path d="M303 25V271" stroke="#10263a" stroke-width="9"/><path d="M300 25V271" stroke="#577084"/>
+</g>
+<g transform="rotate(24 379 164)" filter="url(#lift)">
+<rect x="370" y="47" width="16" height="196" fill="#a73527"/><rect x="370" y="47" width="11" height="196" fill="#df5540"/><rect x="372" y="47" width="3" height="196" fill="#ff9171"/>
+<path d="M370 243h16l-8 31z" fill="#e8bf85"/><path d="M375 263h6l-3 11z" fill="#9e3023"/>
+<rect x="370" y="38" width="16" height="14" rx="3" fill="#812b24"/><path d="M370 53h16" stroke="#f3c97e" stroke-width="4"/>
+</g>
+<g transform="translate(31 175) rotate(-13)" filter="url(#lift)">
+<rect width="90" height="82" fill="#f7df95"/><path d="M0 9h90" stroke="#ebcb72" stroke-width="18"/>
+<path d="M19 36l5 6 11-14m-16 27 5 6 11-14" fill="none" stroke="#b04933" stroke-width="3"/><path d="M40 38h34M40 57h26" stroke="#706649" stroke-width="2"/>
+</g>
+<path d="M78 84l23-34c12-16 28-3 19 10L91 102c-12 16-30 3-20-12l24-35c7-10 16-3 10 6L84 92" fill="none" stroke="#b68a42" stroke-width="4"/>
+</svg></template>
+<script>
+const pages=/*pages*/{}
+const route=/*route*/""
+const en=Number(document.documentElement.lang==='en')
+const t=(zh,eng)=>en?eng:zh
+const $=id=>document.getElementById(id)
+const q=new URLSearchParams(location.search)
+const url=(key='',id=null,lang=en)=>{
+ const params=new URLSearchParams()
+ if(lang)params.set('lang','en')
+ if(id!==null)params.set('item',id)
+ return '/mistakehub/'+key+(params.size?'?'+params:'')
+}
+const paths={
+ '':'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ students:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21a8 7 0 0 1 16 0M17 5q6 3 0 7M19 15q3 1 3 6',
+ homework:'M2 6q0-2 2-2h6l3 3h7q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20',
+ review:'M13 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-7M9 15l1-4L19 2l3 3-9 9z',
+ mistakes:'M5 2h15v20H5zM9 2v20M3 7h4M3 12h4M3 17h4',
+ analytics:'M4 20V11M12 20V4M20 20V8',
+ settings:'M2 7h5m4 0h11M2 17h11m4 0h5M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ arrow:'M4 12h16m-6-6 6 6-6 6'
+}
+const icon=k=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+const data=[
+ {name:'Amy',subject:'日本語',book:'第 5 課',question:'図書館（　）勉強します。',a:'に',c:'で',topic:'助詞 · に / で'},
+ {name:'Jason',subject:'English',book:'Unit 04',question:'Yesterday I ___ to school.',a:'go',c:'went',topic:'Simple past'}
+]
+const storage='mistakehub.demo.v2'
+let records=data.map(({a,c,topic})=>({a,c,topic,done:false}))
+try{
+ const saved=JSON.parse(sessionStorage.getItem(storage))
+ if(Array.isArray(saved)&&saved.length===2&&saved.every(r=>r&&typeof r.done==='boolean'&&['a','c','topic'].every(k=>typeof r[k]==='string')))records=saved
+}catch{}
+const save=()=>{try{sessionStorage.setItem(storage,JSON.stringify(records))}catch{$('foot').textContent=t('浏览器未允许暂存，离开此页会重置。','Storage unavailable. Leaving resets edits.')}}
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const n=records.filter(r=>r.done).length
+const first=records.findIndex(r=>!r.done)
+const index=q.get('item')==='1'?1:q.get('item')==='0'?0:Math.max(0,first)
+const nav=k=>'<a href="'+url(k)+'" '+(route===k?'aria-current="page"':'')+'>'+icon(k)+pages[k][en]+'</a>'
+$('bar').innerHTML='<a class="brand" href="'+url()+'"><span class="logo"></span>MistakeHub</a><nav>'+Object.keys(pages).slice(0,6).map(nav).join('')+'</nav><div class="flex"><a class="icon" aria-label="'+pages.settings[en]+'" href="'+url('settings')+'">'+icon('settings')+'</a><a class="btn" href="'+url(route,route==='review'?index:null,1-en)+'">'+t('EN','中文')+'</a></div>'
+const account=document.createElement('div')
+account.id='account'
+$('bar').lastElementChild.append(account)
+const entry=()=>account.innerHTML='<a class="btn" href="'+url('login')+'">'+t('登录','Sign in')+'</a>'
+entry()
+const statusPromise=fetch('/mistakehub/api/classroom/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+statusPromise.then(status=>{
+ if(!status?.connected)return
+ account.innerHTML='<details><summary class="btn">'+t('教师 ▾','Teacher ▾')+'</summary><div class="sheet"><a href="'+url('classroom')+'">'+pages.classroom[en]+'</a><form method="post" action="/mistakehub/auth/google/logout?lang='+t('zh','en')+'"><button>'+t('退出登录','Sign out')+'</button></form></div></details>'
+ const menu=account.querySelector('details')
+ document.addEventListener('click',e=>{if(!account.contains(e.target))menu.open=false})
+ document.addEventListener('keydown',e=>{
+  if(menu.open&&e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}
+ })
+})
+$('foot').innerHTML='<span>'+t('样例工作区 · 仅在当前标签页暂存，请勿填写真实学生信息。','Demo · Tab-only storage. Do not enter real student data.')+'</span><a class="link" href="'+url('verify')+'">'+pages.verify[en]+' ↗</a>'
+const action='<a class="btn primary" href="'+url('review',Math.max(first,0))+'">'+(n===2?t('查看复核记录','View reviews'):n?t('继续复核','Continue review'):t('开始复核','Start review'))+icon('arrow')+'</a>'
+const mark=i=>'<span class="mark '+(records[i].done?'ok':'')+'">'+(records[i].done?t('已复核','Reviewed'):t('待复核','Pending'))+'</span>'
+const row=(d,i)=>{
+ const r=records[i]
+ const title={students:d.name,homework:d.subject+' · '+d.book,mistakes:escapeText(r.topic)}[route]||d.name+' · '+d.subject
+ const detail={students:d.subject+' · '+d.book,homework:d.name+' — '+d.question,mistakes:d.name+' · '+escapeText(r.a)+' → '+escapeText(r.c)}[route]||d.book+' · '+escapeText(r.topic)
+ return '<a class="row" href="'+url('review',i)+'"><span class="badge '+(i?'blue':'')+'">'+(i?'Aa':'あ')+'</span><div><h3>'+title+'</h3><p>'+detail+'</p></div>'+mark(i)+icon('arrow')+'</a>'
+}
+const progress='<aside class="sheet folder"><div class="flex between"><h2>'+t('复核进度','Review progress')+'</h2>'+icon('analytics')+'</div><div class="count">'+n+' <small>/ 2 '+t('份','worksheets')+'</small></div><div class="track"><i style="width:'+n*50+'%"></i></div><div class="flex between"><p>'+t('待复核','Pending')+' · '+(2-n)+'</p><a class="link" href="'+url(route==='analytics'?'mistakes':'analytics')+'">'+(route==='analytics'?pages.mistakes[en]:pages.analytics[en])+' ↗</a></div></aside>'
+const heading='<div class="eyebrow">MISTAKEHUB　/　0'+(Object.keys(pages).indexOf(route)+1)+'</div><h1>'+pages[route][en]+'</h1>'
+const app=$('app')
+async function classroom(){
+ $('foot').textContent=t('教师专用 · 数据来自 Google Classroom，仅在本页显示。','Teacher only · Live Google Classroom data. No local records.')
+ app.innerHTML=heading+'<section class="sheet" id="live" style="overflow-wrap:anywhere"></section>'
+ const panel=$('live')
+ const root='/mistakehub/api/classroom/'
+ const signIn='/mistakehub/auth/google'+(en?'?lang=en':'')
+ const add=(parent,tag,label)=>{
+  const el=document.createElement(tag)
+  el.textContent=label
+  parent.append(el)
+  return el
+ }
+ const message=(label,retry)=>{
+  panel.replaceChildren()
+  add(panel,'p',label)
+  if(retry)add(panel,'button',t('重试','Retry')).onclick=retry
+ }
+ const external=(p,href,name)=>{
+  if(!/^https:\/\/(classroom|docs|drive)\.google\.com\//.test(href))return add(p,'span',name)
+  const a=add(p,'a',name+' ↗')
+  a.href=href
+  a.className='link'
+  a.target='_blank'
+  a.rel='noopener noreferrer'
+ }
+ async function request(path){
+  const res=await fetch(root+path,{cache:'no-store'})
+  if(!res.ok){
+   const info=await res.json().catch(()=>null)
+   throw Object.assign(Error(String(res.status)),{reason:info?.error,operation:info?.operation})
+  }
+  return res.json()
+ }
+ async function list(path,key,query={}){
+  const rows=[]
+  do{
+   const result=await request(path+'?'+new URLSearchParams(query))
+   rows.push(...(result[key]||[]))
+   query.page=result.nextPageToken
+  }while(query.page)
+  return rows
+ }
+ function failure(err,retry){
+  if(err.message==='401'){
+   message(t('登录已过期。','Session expired.'))
+   add(panel,'a',t('重新授权','Reconnect')).href=url('login')
+  }else message(err.message==='403'?t('请检查 Classroom API、教师身份及只读权限。','Check the Classroom API, teacher role and read permissions.'):t('加载失败，请稍后重试。','Unable to load. Try again shortly.'),retry)
+ }
+ message(t('检查连接中…','Checking connection…'))
+ try{
+  const status=await statusPromise
+  if(!status)return message(t('无法检查登录状态。','Cannot check sign-in status.'),()=>location.reload())
+  if(route==='login'){
+   app.classList.add('signin')
+   $('foot').textContent=t('仅限已获授权的教师账号。','Authorized teachers only.')
+  }
+  if(!status.ready)return message(t('尚未配置完整的 Google OAuth 凭据。配置后请重试。','Google OAuth setup is incomplete. Retry after configuration.'),()=>location.reload())
+  if(!status.connected&&route==='classroom'){
+   location.replace(url('login'))
+   return
+  }
+  if(route==='login'&&status.connected&&!q.has('consent')&&!q.has('error')){
+   message(t('已使用 Google 登录。','Signed in with Google.'))
+   const go=add(panel,'a',t('进入教师课堂','Open Classroom'))
+   go.href=url('classroom')
+   go.className='btn primary actions'
+   return
+  }
+  if(route==='login'){
+   const errors={scope:t('上次连接未完成，请重新连接。','Previous connection incomplete. Please reconnect.'),exchange:t('Google 凭据交换失败，请检查网页客户端与回调地址。','Token exchange failed. Check OAuth client and redirect URI.'),account:t('请使用指定教师账号。','Use the designated teacher account.'),cancel:t('授权已取消。','Authorization cancelled.')}
+   message(q.has('error')?(errors[q.get('error')]||t('授权未完成，请重新连接。','Authorization failed. Reconnect.')):t('只读查看任教班级、学生名单和提交记录。','View your classes, rosters and submissions with read-only access.'))
+   const a=add(panel,'a',t('使用 Google 登录','Sign in with Google'))
+   a.className='btn primary actions'
+   a.href=signIn+(q.has("consent")?(en?"&":"?")+"consent=1":"")
+   return
+  }
+  panel.replaceChildren()
+  const bar=add(panel,'div','')
+  bar.className='toolbar'
+  const trail=add(bar,'div','')
+  trail.className='trail'
+
+  const btn=(parent,label,fn)=>{
+   const b=add(parent,'button',label)
+   b.type='button'
+   b.className='plain'
+   b.onclick=fn
+   return b
+  }
+  const columns=add(panel,'div','')
+  columns.className='columns'
+  const titles=[t('班级','Classes'),t('作业','Assignments'),t('学生提交','Submissions'),t('附件预览','Preview')]
+  const panes=titles.map((title,i)=>{
+   const node=add(columns,'section','')
+   node.className='pane'
+   node.tabIndex=-1
+   node.setAttribute('aria-label',title)
+   return node
+  })
+  const selected=[]
+  let generation=0
+  function show(i){
+   columns.dataset.level=i
+   panes.forEach((node,j)=>node.classList.toggle('current',i===j))
+   trail.replaceChildren()
+   for(let j=0;j<=i;j++){
+    if(j)add(trail,'span','›')
+    const label=j?selected[j-1]:titles[0]
+    btn(trail,label,()=>show(j)).title=label
+   }
+   if(matchMedia('(max-width:800px)').matches)panes[i].focus({preventScroll:true})
+  }
+  function reset(i,count){
+   const p=panes[i]
+   p.replaceChildren()
+   p.scrollTop=0
+   add(p,'h2',titles[i]+(count==null?'':' · '+count))
+   return add(p,'div','')
+  }
+  function hint(p,label){
+   const note=add(p,'p',label)
+   note.className='hint'
+   note.setAttribute('role','status')
+  }
+  function clearFrom(i){
+   selected.length=i
+   const hints=['',t('选择班级查看作业','Select a class'),t('选择作业查看提交记录','Select an assignment'),t('选择学生查看附件','Select a student')]
+   for(let j=i+1;j<4;j++)hint(reset(j),hints[j])
+  }
+  function choose(parent,i,label,fn){
+   const b=btn(parent,'',()=>{
+    parent.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+    selected[i]=label
+    load(i+1,fn)
+   })
+   b.className='plain pick'
+   b.innerHTML=icon(i?'mistakes':'homework')
+   add(b,'span',label)
+  }
+  async function load(i,fn){
+   const attempt=++generation
+   clearFrom(i)
+   const body=reset(i)
+   show(i)
+   hint(body,t('正在读取…','Loading…'))
+   try{
+    const paint=await fn()
+    if(attempt===generation)paint()
+   }catch(e){
+    if(attempt!==generation)return
+    body.replaceChildren()
+    if(e.message==='401'){
+     add(body,'a',t('登录过期，重新连接','Session expired. Reconnect')).href=url('login')
+     return
+    }
+    const labels={courses:t('班级','Courses'),students:t('学生名单','Roster'),work:t('作业','Assignments'),submissions:t('提交记录','Submissions'),teacher:t('任教身份','Teacher membership')}
+    const hint=e.reason==='disabled'?t('请在 OAuth 客户端所属项目启用 Google Classroom API。','Enable Classroom API in the OAuth client project.'):
+     e.reason==='permission'?t('Google 提示该项读取权限不足，请重新授权。','Google reported insufficient access. Reconnect to grant read access.'):
+     e.message==='403'?t('Google 拒绝了请求，请检查任教身份和访问限制。','Google denied access. Check your teaching role and restrictions.'):
+     t('读取失败，请重试。','Could not load. Try again.')
+    add(body,'p',(labels[e.operation]||'Classroom')+' · '+hint)
+    if(e.message==='403'&&e.reason!=='disabled'){
+     const reconnect=add(body,'a',t('重新授权 Google Classroom','Reconnect Google Classroom'))
+     reconnect.className='btn primary actions'
+     reconnect.href=url('login')+(en?'&':'?')+'consent=1'
+    }
+    btn(body,t('重试','Retry'),()=>load(i,fn))
+   }
+  }
+  async function courses(){
+   const all=await list('courses','courses')
+   return ()=>{
+    const box=reset(0,all.length)
+    if(!all.length)hint(box,t('没有活跃班级','No active classes'))
+    for(const c of all)choose(box,0,[c.name,c.section].filter(Boolean).join(' · '),()=>course(c))
+   }
+  }
+  async function course(c){
+   const [people,work]=await Promise.all([list('students','students',{course:c.id}),list('work','courseWork',{course:c.id})])
+   const names=new Map(people.map(p=>[p.userId,p.profile?.name?.fullName]))
+   return ()=>{
+    const box=reset(1,work.length)
+    const roster=add(box,'details','')
+    add(roster,'summary',t('学生名单','Roster')+' · '+people.length)
+    for(const name of names.values())add(roster,'div',name)
+    if(!work.length)hint(box,t('暂无作业','No assignments'))
+    for(const w of work)choose(box,1,w.title,()=>submissions(c,w,names))
+   }
+  }
+  const states={NEW:t('尚未开始','Not started'),CREATED:t('已创建','Created'),TURNED_IN:t('已提交','Turned in'),RETURNED:t('已发还','Returned'),RECLAIMED_BY_STUDENT:t('已撤回','Reclaimed')}
+  async function submissions(c,w,names){
+   const items=await list('submissions','studentSubmissions',{course:c.id,work:w.id})
+   const rows=items.map(s=>{
+    const files=(s.assignmentSubmission?.attachments||[]).map(a=>a.driveFile).filter(Boolean)
+    return {name:names.get(s.userId)||t('未匹配','Unmatched'),state:s.state,files,count:files.length,href:s.alternateLink}
+   })
+   return ()=>table(rows)
+  }
+  function table(rows){
+   const box=reset(2,rows.length)
+   if(!rows.length)return hint(box,t('暂无提交记录','No submission records'))
+   const tools=add(box,'div','')
+   tools.className='tools'
+   const search=add(tools,'input','')
+   search.type='search'
+   search.placeholder=t('搜索学生','Find student')
+   search.setAttribute('aria-label',search.placeholder)
+   const filter=add(tools,'select','')
+   filter.setAttribute('aria-label',t('按状态筛选','Filter status'))
+   filter.add(new Option(t('全部状态','All states'),''))
+   for(const key of new Set(rows.map(r=>r.state)))filter.add(new Option(states[key]||key,key))
+   const grid=add(box,'table','')
+   grid.setAttribute('aria-label',titles[2])
+   const header=grid.createTHead().insertRow()
+   const body=grid.createTBody()
+   let sort='count',direction=-1,active=null
+   const cols=['name','state','count']
+   const labels=[t('学生','Student'),t('状态','Status'),t('附件','Files')]
+   const buttons=cols.map(key=>{
+    const th=add(header,'th','')
+    th.scope='col'
+    return btn(th,'',()=>{
+     direction=key===sort?-direction:1
+     sort=key
+     draw()
+    })
+   })
+   function draw(){
+    buttons.forEach((b,i)=>{
+     const on=sort===cols[i]
+     b.textContent=labels[i]+(on?(direction===1?' ↑':' ↓'):'')
+     b.parentElement.setAttribute('aria-sort',on?(direction===1?'ascending':'descending'):'none')
+    })
+    body.replaceChildren()
+    const visible=rows.filter(r=>(!filter.value||r.state===filter.value)&&r.name.toLowerCase().includes(search.value.trim().toLowerCase()))
+    visible.sort((a,b)=>direction*(sort==='count'?a.count-b.count:String(a[sort]).localeCompare(b[sort],en?'en':'zh')))
+    if(active&&!visible.includes(active)){
+     if(columns.dataset.level==='3')show(2)
+     active=null
+     hint(reset(3),t('选择学生查看附件','Select a student'))
+    }
+    if(!visible.length){
+     const cell=body.insertRow().insertCell()
+     cell.colSpan=3
+     hint(cell,t('没有匹配的学生','No matches'))
+    }
+    for(const r of visible){
+     const tr=body.insertRow()
+     const b=btn(tr.insertCell(),r.name,()=>{
+      active=r
+      for(const row of body.rows){
+       row.classList.toggle('selected',row===tr)
+       row.querySelector('button').setAttribute('aria-pressed',String(row===tr))
+      }
+      selected[2]=r.name
+      preview(r)
+      show(3)
+     })
+     tr.onclick=e=>{if(!b.contains(e.target))b.click()}
+     b.setAttribute('aria-pressed',String(active===r))
+     if(active===r)tr.className='selected'
+     add(tr.insertCell(),'span',states[r.state]||r.state).className='state '+r.state
+     tr.insertCell().textContent=r.count
+    }
+   }
+   search.oninput=filter.onchange=draw
+   draw()
+  }
+  function preview(r){
+   const box=reset(3,r.count)
+   box.className='fileview'
+   add(box,'h3',r.name)
+   external(box,r.href,'Classroom')
+   if(!r.count)return hint(box,t('暂无 Drive 附件','No Drive attachments'))
+   const controls=add(box,'div','')
+   controls.className='tools'
+   let index=0
+   const prev=btn(controls,t('‹ 上一份','‹ Prev'),()=>open(index-1))
+   const counter=add(controls,'span','')
+   counter.setAttribute('aria-live','polite')
+   const next=btn(controls,t('下一份 ›','Next ›'),()=>open(index+1))
+   const view=add(box,'div','')
+   const picks=r.files.map((f,i)=>btn(box,f.title||'Drive '+(i+1),()=>open(i)))
+   function open(i){
+    index=i
+    panes[3].scrollTop=0
+    const f=r.files[i]
+    counter.textContent=(i+1)+' / '+r.count
+    prev.disabled=i===0
+    next.disabled=i===r.count-1
+    picks.forEach((b,j)=>{b.className='plain pick';b.setAttribute('aria-pressed',String(i===j))})
+    view.replaceChildren()
+    if(/^[A-Za-z0-9_-]+$/.test(f.id||'')){
+     const frame=add(view,'iframe','')
+     frame.title=f.title||'Drive'
+     frame.referrerPolicy='no-referrer'
+     frame.src='https://drive.google.com/file/d/'+f.id+'/preview'
+    }
+    external(view,f.alternateLink,t('在 Google Drive 中打开','Open in Google Drive'))
+    add(view,'small',t('预览受限时，请使用教师账号打开原件。','If blocked, open the original with your teacher account.'))
+   }
+   open(0)
+  }
+  await load(0,courses)
+
+ }catch(e){failure(e,classroom)}
+}
+function render(){
+ if(route==='classroom'||route==='login')return classroom()
+ if(route==='review')return review()
+ if(route==='verify')return verification()
+ if(route==='settings'){
+  app.innerHTML=heading+'<section class="sheet"><div class="flex between head"><h2>'+t('界面语言','Language')+'</h2><a class="btn" href="'+url(route,null,1-en)+'">'+t('切换至英文','Switch to Chinese')+'</a></div><div class="flex between actions"><p>'+t('清除本标签页的样例修改与复核状态。','Clear edits and review progress in this tab.')+'</p><button id="reset">'+t('重置样例','Reset demo')+'</button></div></section>'
+  app.insertAdjacentHTML('beforeend','<a class="btn primary actions" href="'+url('classroom')+'">Google Classroom →</a>')
+  $('reset').onclick=()=>{if(confirm(t('重置两份样例？','Reset both samples?'))){sessionStorage.removeItem(storage);location.href=url()}}
+  return
+ }
+ const hero='<section class="hero">'+$('stationery').innerHTML+'<div class="eyebrow">STUDY DESK　/　01</div><h1>'+t('我的工作台','My desk')+'</h1><p>'+(n===2?t('两份作业都已复核，可以回看订正记录。','Both worksheets reviewed. Revisit the corrections.') :t('还有 <b>'+(2-n)+'</b> 份作业待复核，核对原答和学生的订正。','<b>'+(2-n)+'</b> '+(n?'worksheet needs':'worksheets need')+' review. Check each correction.'))+'</p>'+action+' <a class="link" style="display:block;width:fit-content;margin-top:16px" href="'+url('classroom')+'">Google Classroom ↗</a></section>'
+ const title=route==='analytics'?t('各科复核情况','Reviews by subject'):route?t('全部记录','All entries'):t('作业清单','Worksheets')
+ app.innerHTML=(route?heading:hero)+'<div class="grid"><section class="sheet"><div class="flex between head"><h2>'+title+'</h2>'+(route?'<small>02</small>':'<a class="link" href="'+url('homework')+'">'+t('全部作业','All homework')+' ↗</a>')+'</div>'+data.map((d,i)=>route==='analytics'?'<a class="row" href="'+url('review',i)+'"><div><h3>'+d.subject+'</h3><p>'+escapeText(records[i].topic)+'</p></div><span>'+Number(records[i].done)+' / 1</span>'+mark(i)+'</a>':row(d,i)).join('')+'</section>'+progress+'</div>'
+}
+function review(){
+ const d=data[index],r=records[index]
+ app.innerHTML='<div class="flex between head"><div>'+heading+'</div><select id="student" aria-label="'+t('学生','Student')+'"><option>Amy · 日本語</option><option>Jason · English</option></select></div><div class="grid"><section class="paper"><b>'+d.name+'　/　'+d.book+'</b><div class="question">'+d.question+'</div><div>'+t('原答','Original')+'<span class="answer">'+d.a+'</span></div><div>'+t('学生订正','Correction')+'<span class="answer red">✓ '+d.c+'</span></div></section><form class="sheet" id="edit"><div class="flex between head"><h2>'+t('复核记录','Review notes')+'</h2><span id="status">'+mark(index)+'</span></div>'+['a','c','topic'].map((key,i)=>'<label>'+[t('原答','Original'),t('学生订正','Correction'),t('知识点','Topic')][i]+'<input required maxlength="120" id="'+key+'"></label>').join('')+'<div class="flex actions"><button class="primary">'+(records[1-index].done?t('确认并完成','Finish'):t('确认并继续','Confirm & next'))+'</button><a class="link" href="'+url('review',1-index)+'">'+t('切换作业','Switch')+'</a></div><output id="count"></output></form></div>'
+ $('student').selectedIndex=index
+ $('student').onchange=e=>location.href=url(route,e.target.selectedIndex)
+ const count=()=>$('count').textContent=t('已复核 ','Reviewed ')+records.filter(x=>x.done).length+' / 2'
+ count()
+ for(const k of ['a','c','topic']){
+  $(k).value=r[k]
+  $(k).pattern='.*\\S.*'
+  $(k).oninput=e=>{
+   r[k]=e.target.value
+   e.target.setCustomValidity(r[k].trim()?'':t('请输入内容','Enter a value'))
+   r.done=false
+   $('status').innerHTML=mark(index)
+   count()
+   save()
+  }
+ }
+ $('edit').onsubmit=e=>{
+  e.preventDefault()
+  if(![r.a,r.c,r.topic].every(s=>s.trim()))return
+  r.done=true
+  save()
+  location.href=records[1-index].done?url():url('review',1-index)
+ }
+}
+function verification(){
+ app.innerHTML=heading+'<form id="verify" class="sheet" style="padding:12px"><p>'+t('仅测试人机验证，不会登录。','Verification only. This does not sign you in.')+'</p><div class="cf-turnstile" data-sitekey="0x4AAAAAAHAlWvx3WGXwmOF6" data-action="mistakehub_login" data-size="flexible" data-language="'+t('zh-cn','en')+'"></div><button class="primary">'+t('验证','Verify')+'</button><output id="result"></output></form>'
+ const script=document.createElement('script')
+ script.src='https://challenges.cloudflare.com/turnstile/v0/api.js'
+ script.onerror=()=>$('result').textContent=t('加载失败，请刷新重试。','Refresh to retry loading.')
+ document.head.append(script)
+ $('verify').onsubmit=async e=>{
+  e.preventDefault()
+  $('result').textContent=t('验证中…','Checking…')
+  const res=await fetch('/mistakehub/api/verify',{method:'POST',body:new URLSearchParams(new FormData(e.target))}).catch(()=>null)
+  $('result').textContent=res?.ok?t('验证通过','Verified'):t('验证失败，请重试。','Verification failed. Retry.')
+  window.turnstile?.reset()
+ }
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+render()
+</script></html>
