@@ -185,7 +185,10 @@ async function classroom(){
  }
  async function request(path){
   const res=await fetch(root+path,{cache:'no-store'})
-  if(!res.ok)throw Error(String(res.status))
+  if(!res.ok){
+   const info=await res.json().catch(()=>null)
+   throw Object.assign(Error(String(res.status)),{reason:info?.error,operation:info?.operation})
+  }
   return res.json()
  }
  async function list(path,key,query={}){
@@ -208,7 +211,7 @@ async function classroom(){
   const status=await request('status')
   if(!status.ready)return message(t('尚未配置完整的 Google OAuth 凭据。配置后请重试。','Google OAuth setup is incomplete. Retry after configuration.'),classroom)
   if(!status.connected){
-   const errors={scope:t('请勾选全部课堂只读权限。','Grant all requested Classroom read permissions.'),account:t('请使用指定教师账号。','Use the designated teacher account.'),cancel:t('授权已取消。','Authorization cancelled.')}
+   const errors={scope:t('上次连接未完成，请重新连接。','Previous connection incomplete. Please reconnect.'),exchange:t('Google 凭据交换失败，请检查网页客户端与回调地址。','Token exchange failed. Check OAuth client and redirect URI.'),account:t('请使用指定教师账号。','Use the designated teacher account.'),cancel:t('授权已取消。','Authorization cancelled.')}
    message(q.has('error')?(errors[q.get('error')]||t('授权未完成，请重新连接。','Authorization failed. Reconnect.')):t('只读查看任教班级、学生名单和提交记录。','View your classes, rosters and submissions with read-only access.'))
    const a=add(panel,'a',t('连接 Google Classroom','Connect Google Classroom'))
    a.className='btn primary actions'
@@ -228,7 +231,17 @@ async function classroom(){
    catch(e){
     body.replaceChildren()
     if(e.message==='401')return classroomExpired()
-    add(body,'p',e.message==='403'?t('请检查 Classroom API 和教师读取权限。','Check the Classroom API and permissions.'):t('读取失败。','Unable to load.'))
+    const labels={courses:t('班级','Courses'),students:t('学生名单','Roster'),work:t('作业','Assignments'),submissions:t('提交记录','Submissions'),teacher:t('任教身份','Teacher membership')}
+    const hint=e.reason==='disabled'?t('请在 OAuth 客户端所属项目启用 Google Classroom API。','Enable Classroom API in the OAuth client project.'):
+     e.reason==='permission'?t('Google 提示该项读取权限不足，请重新授权。','Google reported insufficient access. Reconnect to grant read access.'):
+     e.message==='403'?t('Google 拒绝了请求，请检查任教身份和访问限制。','Google denied access. Check your teaching role and restrictions.'):
+     t('读取失败，请重试。','Could not load. Try again.')
+    add(body,'p',(labels[e.operation]||'Classroom')+' · '+hint)
+    if(e.message==='403'&&e.reason!=='disabled'){
+     const reconnect=add(body,'a',t('重新授权 Google Classroom','Reconnect Google Classroom'))
+     reconnect.className='btn primary actions'
+     reconnect.href=signIn+(en?'&':'?')+'consent=1'
+    }
     add(body,'button',t('重试','Retry')).onclick=()=>load(fn)
     add(body,'button',t('班级列表','Courses')).onclick=()=>load(courses)
    }
