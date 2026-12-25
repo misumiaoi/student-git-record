@@ -17,7 +17,8 @@
 | /students、/homework | 查看样例名单与作业目录 |
 | /mistakes、/analytics | 查看修改后的知识点、订正和分科复核进度 |
 | /settings | 切换中英文或重置本标签页样例 |
-| /login | 单独测试 Turnstile，成功后也不创建登录会话 |
+| /login | 全站右上角统一登录，成功进入教师课堂，教师菜单可退出 |
+| /verify | 单独测试 Turnstile，成功后也不创建登录会话 |
 
 桌面并排展示原答和复核表单，手机纵向排列。验收需覆盖 360 px、键盘操作、日文混排、长文本和网络失败重试。页面用蓝字标记原答，红色叉号标记订正，同时保留文字标签。
 
@@ -34,7 +35,7 @@
 
 使用有目标区域权限的账号执行 `npx wrangler deploy` 更新 kitaku-mistakehub。首次配置用 `npx wrangler secret put TURNSTILE_SECRET_KEY` 交互输入 MistakeHub Managed 组件的密钥。公开 sitekey 位于 worker.mjs。严禁提交密钥、学生资料或令牌。手动部署与 PR 合并相互独立。
 
-仅匹配 kitaku.org/mistakehub 和 kitaku.org/mistakehub/*。不改 DNS、主站或其他 Worker。POST /mistakehub/api/verify 检查来源、令牌、主机和 mistakehub_login 动作。成功返回 204，缺少令牌返回 400，校验拒绝返回 403，密钥缺失或上游不可用返回 503。发布后从 /login 完成人机验证，确认浏览器显示验证通过。预览不提供访问控制。
+仅匹配 kitaku.org/mistakehub 和 kitaku.org/mistakehub/*。不改 DNS、主站或其他 Worker。POST /mistakehub/api/verify 检查来源、令牌、主机和 mistakehub_login 动作。成功返回 204，缺少令牌返回 400，校验拒绝返回 403，密钥缺失或上游不可用返回 503。发布后从 /verify 完成人机验证，确认浏览器显示验证通过。预览不提供访问控制。
 
 回滚时先将此 Worker 恢复到上一版本。首次部署若需撤下预览，仅移除上述两条指向 kitaku-mistakehub 的路由，使请求回到原站。
 
