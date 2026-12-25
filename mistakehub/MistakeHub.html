@@ -158,15 +158,133 @@ const row=(d,i)=>{
 const progress='<aside class="sheet folder"><div class="flex between"><h2>'+t('复核进度','Review progress')+'</h2>'+icon('analytics')+'</div><div class="count">'+n+' <small>/ 2 '+t('份','worksheets')+'</small></div><div class="track"><i style="width:'+n*50+'%"></i></div><div class="flex between"><p>'+t('待复核','Pending')+' · '+(2-n)+'</p><a class="link" href="'+url(route==='analytics'?'mistakes':'analytics')+'">'+(route==='analytics'?pages.mistakes[en]:pages.analytics[en])+' ↗</a></div></aside>'
 const heading='<div class="eyebrow">MISTAKEHUB　/　0'+(Object.keys(pages).indexOf(route)+1)+'</div><h1>'+pages[route][en]+'</h1>'
 const app=$('app')
+async function classroom(){
+ $('foot').textContent=t('教师专用 · 数据来自 Google Classroom，仅在本页显示。','Teacher only · Live Google Classroom data. No local records.')
+ app.innerHTML=heading+'<section class="sheet" id="live" style="overflow-wrap:anywhere"></section>'
+ const panel=$('live')
+ const root='/mistakehub/api/classroom/'
+ const signIn='/mistakehub/auth/google'+(en?'?lang=en':'')
+ const add=(parent,tag,label)=>{
+  const el=document.createElement(tag)
+  el.textContent=label
+  parent.append(el)
+  return el
+ }
+ const message=(label,retry)=>{
+  panel.replaceChildren()
+  add(panel,'p',label)
+  if(retry)add(panel,'button',t('重试','Retry')).onclick=retry
+ }
+ const external=(p,href,name)=>{
+  if(!/^https:\/\/(classroom|docs|drive)\.google\.com\//.test(href))return add(p,'span',name)
+  const a=add(p,'a',name+' ↗')
+  a.href=href
+  a.className='link'
+  a.target='_blank'
+  a.rel='noopener noreferrer'
+ }
+ async function request(path){
+  const res=await fetch(root+path,{cache:'no-store'})
+  if(!res.ok)throw Error(String(res.status))
+  return res.json()
+ }
+ async function list(path,key,query={}){
+  const rows=[]
+  do{
+   const result=await request(path+'?'+new URLSearchParams(query))
+   rows.push(...(result[key]||[]))
+   query.page=result.nextPageToken
+  }while(query.page)
+  return rows
+ }
+ function failure(err,retry){
+  if(err.message==='401'){
+   message(t('登录已过期。','Session expired.'))
+   add(panel,'a',t('重新授权','Reconnect')).href=signIn
+  }else message(err.message==='403'?t('请检查 Classroom API、教师身份及只读权限。','Check the Classroom API, teacher role and read permissions.'):t('加载失败，请稍后重试。','Unable to load. Try again shortly.'),retry)
+ }
+ message(t('检查连接中…','Checking connection…'))
+ try{
+  const status=await request('status')
+  if(!status.ready)return message(t('尚未配置完整的 Google OAuth 凭据。配置后请重试。','Google OAuth setup is incomplete. Retry after configuration.'),classroom)
+  if(!status.connected){
+   const errors={scope:t('请勾选全部课堂只读权限。','Grant all requested Classroom read permissions.'),account:t('请使用指定教师账号。','Use the designated teacher account.'),cancel:t('授权已取消。','Authorization cancelled.')}
+   message(q.has('error')?(errors[q.get('error')]||t('授权未完成，请重新连接。','Authorization failed. Reconnect.')):t('只读查看任教班级、学生名单和提交记录。','View your classes, rosters and submissions with read-only access.'))
+   const a=add(panel,'a',t('连接 Google Classroom','Connect Google Classroom'))
+   a.className='btn primary actions'
+   a.href=signIn
+   return
+  }
+  panel.replaceChildren()
+  const logout=add(panel,'form','')
+  logout.action='/mistakehub/auth/google/logout'
+  logout.method='post'
+  add(logout,'button',t('退出教师账号','Sign out'))
+  const body=add(panel,'div','')
+  async function load(fn){
+   body.replaceChildren()
+   const note=add(body,'p',t('正在读取…','Loading…'))
+   try{await fn();note.remove()}
+   catch(e){
+    body.replaceChildren()
+    if(e.message==='401')return classroomExpired()
+    add(body,'p',e.message==='403'?t('请检查 Classroom API 和教师读取权限。','Check the Classroom API and permissions.'):t('读取失败。','Unable to load.'))
+    add(body,'button',t('重试','Retry')).onclick=()=>load(fn)
+    add(body,'button',t('班级列表','Courses')).onclick=()=>load(courses)
+   }
+  }
+  function classroomExpired(){
+   add(body,'a',t('登录过期，重新连接','Session expired. Reconnect')).href=signIn
+  }
+  const button=(label,fn)=>{
+   const b=add(body,'button',label)
+   b.style.cssText='display:block;margin:16px 0;text-align:left;overflow-wrap:anywhere'
+   b.onclick=()=>load(fn)
+  }
+  async function courses(){
+   const all=await list('courses','courses')
+   add(body,'h2',t('任教中的班级','Active classes')+' · '+all.length)
+   for(const c of all)button([c.name,c.section].filter(Boolean).join(' · '),()=>course(c))
+  }
+  async function course(c){
+   const [people,work]=await Promise.all([list('students','students',{course:c.id}),list('work','courseWork',{course:c.id})])
+   button(t('← 全部班级','← Courses'),courses)
+   add(body,'h2',c.name)
+   const names=new Map(people.map(p=>[p.userId,p.profile?.name?.fullName]))
+   const details=add(body,'details','')
+   add(details,'summary',t('学生','Students')+' · '+names.size)
+   for(const name of names.values())add(details,'p',name)
+   add(body,'h3',t('作业','Assignments')+' · '+work.length)
+   for(const w of work)button(w.title,async()=>{
+    const rows=await list('submissions','studentSubmissions',{course:c.id,work:w.id})
+    button('← '+c.name,()=>course(c))
+    add(body,'h2',w.title+' · '+rows.length)
+    for(const s of rows){
+     const row=add(body,'section','')
+     row.className='head actions'
+     const state={NEW:'尚未开始',CREATED:'已创建',TURNED_IN:'已提交',RETURNED:'已发还',RECLAIMED_BY_STUDENT:'已撤回'}
+     add(row,'h3',(names.get(s.userId)||t('未匹配','Unmatched'))+' · '+(en?s.state.replaceAll('_',' '):state[s.state]||s.state))
+     external(row,s.alternateLink,'Classroom')
+     for(const a of s.assignmentSubmission?.attachments||[]){
+      if(a.driveFile)external(add(row,'p',''),a.driveFile.alternateLink,a.driveFile.title||'Drive')
+     }
+    }
+   })
+  }
+  await load(courses)
+ }catch(e){failure(e,classroom)}
+}
 function render(){
+ if(route==='classroom')return classroom()
  if(route==='review')return review()
  if(route==='login')return verification()
  if(route==='settings'){
   app.innerHTML=heading+'<section class="sheet"><div class="flex between head"><h2>'+t('界面语言','Language')+'</h2><a class="btn" href="'+url(route,null,1-en)+'">'+t('切换至英文','Switch to Chinese')+'</a></div><div class="flex between actions"><p>'+t('清除本标签页的样例修改与复核状态。','Clear edits and review progress in this tab.')+'</p><button id="reset">'+t('重置样例','Reset demo')+'</button></div></section>'
+  app.insertAdjacentHTML('beforeend','<a class="btn primary actions" href="'+url('classroom')+'">Google Classroom →</a>')
   $('reset').onclick=()=>{if(confirm(t('重置两份样例？','Reset both samples?'))){sessionStorage.removeItem(storage);location.href=url()}}
   return
  }
- const hero='<section class="hero">'+$('stationery').innerHTML+'<div class="eyebrow">STUDY DESK　/　01</div><h1>'+t('我的工作台','My desk')+'</h1><p>'+(n===2?t('两份作业都已复核，可以回看订正记录。','Both worksheets reviewed. Revisit the corrections.') :t('还有 <b>'+(2-n)+'</b> 份作业待复核，核对原答和学生的订正。','<b>'+(2-n)+'</b> '+(n?'worksheet needs':'worksheets need')+' review. Check each correction.'))+'</p>'+action+'</section>'
+ const hero='<section class="hero">'+$('stationery').innerHTML+'<div class="eyebrow">STUDY DESK　/　01</div><h1>'+t('我的工作台','My desk')+'</h1><p>'+(n===2?t('两份作业都已复核，可以回看订正记录。','Both worksheets reviewed. Revisit the corrections.') :t('还有 <b>'+(2-n)+'</b> 份作业待复核，核对原答和学生的订正。','<b>'+(2-n)+'</b> '+(n?'worksheet needs':'worksheets need')+' review. Check each correction.'))+'</p>'+action+' <a class="link" style="display:block;width:fit-content;margin-top:16px" href="'+url('classroom')+'">Google Classroom ↗</a></section>'
  const title=route==='analytics'?t('各科复核情况','Reviews by subject'):route?t('全部记录','All entries'):t('作业清单','Worksheets')
  app.innerHTML=(route?heading:hero)+'<div class="grid"><section class="sheet"><div class="flex between head"><h2>'+title+'</h2>'+(route?'<small>02</small>':'<a class="link" href="'+url('homework')+'">'+t('全部作业','All homework')+' ↗</a>')+'</div>'+data.map((d,i)=>route==='analytics'?'<a class="row" href="'+url('review',i)+'"><div><h3>'+d.subject+'</h3><p>'+escapeText(records[i].topic)+'</p></div><span>'+Number(records[i].done)+' / 1</span>'+mark(i)+'</a>':row(d,i)).join('')+'</section>'+progress+'</div>'
 }
