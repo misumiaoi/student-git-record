@@ -49,4 +49,22 @@ assert.equal((await call(api+'courses',session+'bad')).status,401)
 assert.equal((await call(api+'students?course=456',session)).status,403)
 assert.equal((await call(api+'work?course=123',session)).status,200)
 assert.equal((await call(api+'submissions?course=123&work=99',session)).status,200)
+// No scope echo, or a shortened list, must not preempt an actual API read.
+const standardFetch=globalThis.fetch
+for(const scope of [undefined,'email openid']){
+ globalThis.fetch=async u=>u.includes('oauth2.googleapis.com')
+  ?Response.json({access_token:'test',expires_in:3600,scope}):standardFetch(u)
+ const retry=await call(auth+'?consent=1')
+ const consent=new URL(retry.headers.get('location')).searchParams
+ assert.match(consent.get('prompt'),/consent/)
+ const result=await call(cb+consent.get('state'),retry.headers.get('set-cookie').split(';')[0])
+ const verified=result.headers.getSetCookie()[1].split(';')[0]
+ assert.equal((await call(api+'courses',verified)).status,200)
+}
+for(const [reason,error] of [['ACCESS_TOKEN_SCOPE_INSUFFICIENT','permission'],['SERVICE_DISABLED','disabled']]){
+ globalThis.fetch=async()=>Response.json({error:{message:'private',details:[{reason}]}},{status:403})
+ const denied=await call(api+'courses',session)
+ assert.equal(denied.status,403)
+ assert.deepEqual(await denied.json(),{error,operation:'courses'})
+}
 console.log('OK')
