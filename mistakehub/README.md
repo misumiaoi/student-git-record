@@ -26,7 +26,7 @@
 1. 学生以 Google 登录，通过已验证的账号标识匹配 Classroom 名单，冲突由教师确认。教师单独授权读取所选课程、提交和附件。按课程、作业、提交及版本去重，保留历史订正。
 2. 手机照片及可读取的 Classroom 附件按学生内部编号、科目、作业归档到教师的 Drive。已有文件优先保留链接。学生仅看自己，助教仅限分配班级，服务端逐条检查权限。上线前确认同意、保留周期和删除流程。
 3. 提取题号、原答、订正、图片位置及置信度。涂改或缺失进入人工复核。英语按时态、搭配等分类，日语按助词、活用等分类。保存复核人和时间。只有获得总题数时才计算正确率。
-4. 按知识点跟踪订正、复测与掌握。团队通过 ChatGPT Business 应用按成员身份查询已授权数据。Google、Drive、AI、数据库及团队应用均未接入预览。
+4. 按知识点跟踪订正、复测与掌握。团队通过 ChatGPT Business 应用按成员身份查询已授权数据。Drive 文件读写、AI、数据库及团队应用尚未接入。
 
 ## Worker 运维
 
@@ -37,3 +37,13 @@
 仅匹配 kitaku.org/mistakehub 和 kitaku.org/mistakehub/*。不改 DNS、主站或其他 Worker。POST /mistakehub/api/verify 检查来源、令牌、主机和 mistakehub_login 动作。成功返回 204，缺少令牌返回 400，校验拒绝返回 403，密钥缺失或上游不可用返回 503。发布后从 /login 完成人机验证，确认浏览器显示验证通过。预览不提供访问控制。
 
 回滚时先将此 Worker 恢复到上一版本。首次部署若需撤下预览，仅移除上述两条指向 kitaku-mistakehub 的路由，使请求回到原站。
+
+## 教师只读课堂
+
+[连接 Classroom](https://kitaku.org/mistakehub/classroom) 只供指定教师使用，与样例和 Turnstile 测试独立。先启用 Classroom API，创建 External 网页 OAuth 客户端，添加教师测试用户。精确登记回调 https://kitaku.org/mistakehub/auth/google/callback 。
+
+Worker Secret 需要 GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、MH_TEACHER_EMAIL（唯一允许的教师邮箱）、MH_SESSION_SECRET（独立高熵随机值，轮换会使旧会话失效）。请只在 Cloudflare 写入。未配置时只显示说明。检查实际部署版本的绑定，保存草稿不会立即生效。
+
+Google 授权使用 openid、email 及 classroom.courses.readonly、classroom.rosters.readonly、classroom.coursework.students.readonly。采用 state 和 PKCE。会话使用 AES-GCM 加密的 Secure、HttpOnly Cookie，最长 55 分钟。退出清除本浏览器的会话，撤销应用授权需前往 Google 账号设置。没有刷新令牌或定时任务。
+
+仅展示任教的活跃课程。选课后实时读取名单、作业，点作业按用户 ID 匹配提交及 Drive 链接。查看文件仍需 Google 原有权限。未写入数据库，不自动下载附件。课堂页退出后再交还共享设备。测试覆盖模拟授权、非教师拒绝、令牌篡改及跨课程访问拒绝。正式验收请以指定账号登录，核对一门课及一份作业后退出。
