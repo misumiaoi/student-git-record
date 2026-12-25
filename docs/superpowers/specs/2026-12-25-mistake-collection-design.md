@@ -119,7 +119,7 @@ Classroom 名单同步后，学生用同一 Google 邮箱登录学生页，提�
 | --- | --- |
 | 操作结果提示 | Sonner |
 | 搜索学生、作业、提交 | cmdk |
-| 预览里确认发布 | input-otp |
+| 预览里确认发布 | Cloudflare Turnstile |
 | 总览和错题数量 | Number Flow |
 | 团队工作台翻看照片 | Embla Carousel |
 | 学生页滑动照片 | Swiper |
@@ -137,7 +137,7 @@ Classroom 名单同步后，学生用同一 Google 邮箱登录学生页，提�
 | 学生、状态筛选 | React Select |
 | 批改正文 | React Markdown |
 
-学生登录仍用 Google 账号。`input-otp` 只用于预览页确认发布，不作为学生登录方式。弹窗提示使用 Sonner。
+学生登录仍用 Google 账号。确认发布前用人机验证框，验证结果由服务端向 Cloudflare 核对。弹窗提示使用 Sonner。
 
 界面保持克制、清楚，并可用键盘操作。搜索面板支持键盘打开和选择。上传、确认发布、筛选都可以不用鼠标完成。
 

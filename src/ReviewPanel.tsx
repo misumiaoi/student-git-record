@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CSS } from "@dnd-kit/utilities";
 import {
   DndContext,
@@ -13,11 +13,9 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useForm } from "react-hook-form";
 import Markdown from "react-markdown";
 import * as Dialog from "@radix-ui/react-dialog";
-import { OTPInput, REGEXP_ONLY_DIGITS } from "input-otp";
 import { toast } from "sonner";
+import { TurnstileBox } from "./TurnstileBox";
 import type { Submission } from "./data";
-
-const previewCode = "246810";
 
 type ReviewValues = {
   draft: string;
@@ -53,8 +51,10 @@ export function ReviewPanel({
 }) {
   const [emblaRef] = useEmblaCarousel({ loop: false });
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [code, setCode] = useState("");
-  const otpRef = useRef<HTMLInputElement>(null);
+  const [token, setToken] = useState("");
+  const [resetKey, setResetKey] = useState(0);
+  const [publishing, setPublishing] = useState(false);
+  const onToken = useCallback((next: string) => setToken(next), []);
   const sensors = useSensors(useSensor(PointerSensor));
   const form = useForm<ReviewValues>({
     defaultValues: {
@@ -70,7 +70,7 @@ export function ReviewPanel({
       feedback: record.feedback,
       mistakes: record.mistakes.join("\n"),
     });
-    setCode("");
+    setToken("");
     setConfirmOpen(false);
   }, [form, record]);
 
@@ -162,52 +162,48 @@ export function ReviewPanel({
           <Dialog.Content className="dialog">
             <Dialog.Title>确认发布</Dialog.Title>
             <Dialog.Description>
-              发布后，这名学生才能看到批改和错题。预览确认码是 {previewCode}。
+              发布后，这名学生才能看到批改和错题。请先完成 Cloudflare 人机验证。
             </Dialog.Description>
-            <OTPInput
-              ref={otpRef}
-              maxLength={6}
-              value={code}
-              onChange={setCode}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  document.getElementById("publish-confirm")?.click();
-                }
-              }}
-              pattern={REGEXP_ONLY_DIGITS}
-              containerClassName="otp"
-              render={({ slots }) => (
-                <div className="otp-row">
-                  {slots.map((slot, index) => (
-                    <div key={index} className={slot.isActive ? "otp-slot active" : "otp-slot"}>
-                      {slot.char}
-                    </div>
-                  ))}
-                </div>
-              )}
-            />
+            {confirmOpen && <TurnstileBox resetKey={resetKey} onToken={onToken} />}
             <div className="actions">
               <Dialog.Close type="button">取消</Dialog.Close>
               <button
                 id="publish-confirm"
                 className="primary"
                 type="button"
+                disabled={publishing}
                 onClick={() => {
-                  if (code !== previewCode) {
-                    setCode("");
-                    otpRef.current?.focus();
-                    toast.error("确认码不正确");
-                    return;
-                  }
                   const values = form.getValues();
                   if (!values.feedback.trim()) {
                     toast.error("发布前请先写批改");
                     return;
                   }
-                  onPublish(record.id, values);
-                  setConfirmOpen(false);
-                  toast.success("已在预览中发布，学生现在可以看到结果");
+                  if (!token) {
+                    toast.error("请先完成人机验证");
+                    return;
+                  }
+                  setPublishing(true);
+                  void fetch("/api/turnstile/verify", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ token }),
+                  })
+                    .then(async (response) => {
+                      const result = (await response.json()) as { success?: boolean };
+                      if (!response.ok || !result.success) {
+                        setResetKey((value) => value + 1);
+                        toast.error("人机验证没有通过");
+                        return;
+                      }
+                      onPublish(record.id, values);
+                      setConfirmOpen(false);
+                      toast.success("已在预览中发布，学生现在可以看到结果");
+                    })
+                    .catch(() => {
+                      setResetKey((value) => value + 1);
+                      toast.error("人机验证没有通过");
+                    })
+                    .finally(() => setPublishing(false));
                 }}
               >
                 发布
