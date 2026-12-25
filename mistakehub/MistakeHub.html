@@ -67,6 +67,64 @@ input{width:100%;margin-top:5px;box-shadow:inset 0 2px 4px #382b1712;font-size:1
 output{display:block;margin-top:14px}
 @media(max-width:975px){.wrap{flex-wrap:wrap;padding:14px 0;gap:10px}nav{order:3;width:100%;justify-content:space-between}nav a{padding:10px 6px}.grid{gap:18px}.sheet{padding:20px}}
 @media(max-width:760px){.grid{grid-template-columns:100%;gap:28px}.hero p{max-width:100%}.art{width:min(39%,150px);right:-1%;top:24%}.hero{padding:28px 20px}.hero h1{max-width:70%;font-size:29px}.hero p{margin-top:26px}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{font-size:14px}.brand{font-size:21px}.flex{gap:9px}main{padding-top:24px}.row{gap:9px}.row>svg{display:none}.badge{width:38px;height:44px}.mark{padding:3px;font-size:12px}.icon{padding:9px}.sheet{padding:16px}.paper{padding:36px 9%}.eyebrow{letter-spacing:1px}.question{font-size:20px}}
+main:has(.finder){width:min(1540px,96%);padding-top:22px}
+#app:has(.finder) h1{font-size:30px;margin-bottom:18px}
+#live.finder{padding:0;overflow:hidden;font-size:14px}
+.finder .toolbar,.finder .tools,.trail{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.finder .toolbar{background:linear-gradient(#fffdf9,#f4f0e6);padding:10px 16px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.trail{flex:1;min-width:0;color:#857964}
+.finder button,.finder select,.finder input{font-size:14px;padding:7px 9px;min-height:36px;font-weight:500}
+.finder .plain{background:none;border:0;box-shadow:none;padding:5px;text-align:left;display:flex;justify-content:flex-start;color:var(--blue);white-space:normal;overflow-wrap:anywhere}
+.finder .plain:hover{background:#e8edf1}
+.finder :focus-visible{outline-offset:-3px}
+.trail .plain{max-width:200px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.columns{display:grid;grid-template-columns:16% 20% 34% 30%;height:clamp(480px,66vh,850px)}
+.pane{min-width:0;overflow:auto;border-right:1px solid var(--line);background:#fffefa;scrollbar-width:thin}
+.pane:first-child,.pane:last-child{background:#f9f7f0}
+.pane:last-child{border:0}
+.pane h2{font-size:14px;color:#525952;letter-spacing:.03em;background:#f4f1e9;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.pane .plain.pick{width:calc(100% - 12px);margin:5px 6px;padding:10px 9px;gap:8px;line-height:1.45;color:var(--ink)}
+.pick svg{color:#ac7733}
+.pick:after{content:'›';margin-left:auto;color:#687888;font-size:18px}
+.pick[aria-pressed=true],.finder tr.selected{background:#dce9f3!important;box-shadow:inset 3px 0 #37658d!important}
+.pick[aria-pressed=true]{font-weight:650!important}
+.pane p,.pane details,.finder .tools{padding:12px 14px}
+.pane summary{cursor:pointer;color:var(--blue)}
+.finder input{flex:1;min-width:90px;width:100px;margin:0}
+.finder table{width:100%;border-collapse:collapse;table-layout:fixed}
+.finder th,.finder td{text-align:left;padding:8px 6px;border-bottom:1px solid #e9e6dc}
+.finder th{background:#f4f4ee;position:sticky;top:47px;z-index:1}
+.finder th:first-child{width:43%}
+.finder th:last-child,.finder td:last-child{width:20%;text-align:center}
+.finder th button.plain{color:#545b60;font-size:13px;padding:2px}
+.finder tbody tr{cursor:pointer}
+.finder tbody tr:hover{background:#eff3f6}
+.finder td button.plain{width:100%;font-weight:600}
+.state{background:#edeae3;color:#575752;font-size:12px;border-radius:5px;padding:4px 7px;display:inline-block}
+.state.TURNED_IN{background:#d8eee4;color:#225c42}
+.state.RETURNED{background:#e3eaf9;color:#315685}
+.fileview{padding:14px}
+.fileview iframe{width:100%;height:clamp(260px,36vh,480px);background:white;border:1px solid var(--line);border-radius:6px;margin:12px 0}
+.fileview .link{display:block;margin:8px 0}
+.fileview .tools{padding:8px 0;justify-content:space-between}
+.finder button:disabled{opacity:.5;cursor:default}
+.pane .hint{padding:42px 14px;color:var(--muted);text-align:center}
+@media(max-width:1120px){
+.columns{grid-template-columns:26% 30% 44%}
+.columns[data-level="3"]{grid-template-columns:23% 38% 39%}
+.columns[data-level="3"] .pane:first-child,.columns:not([data-level="3"]) .pane:last-child{display:none}
+}
+@media(max-width:800px){
+.columns{display:block;height:64dvh;min-height:380px}
+.columns .pane{height:100%;border:0}
+.columns .pane:not(.current){display:none}
+.finder .toolbar{padding:8px}
+.trail{flex-basis:100%;gap:2px}
+.trail .plain{max-width:125px}
+.finder .tools{padding:9px}
+.finder th,.finder td{padding:6px 3px}
+.finder button{min-height:42px}
+}
 </style>
 <header><div class="wrap" id="bar"></div></header>
 <main><div id="app"></div><footer class="flex between" id="foot"></footer></main>
@@ -223,14 +281,85 @@ async function classroom(){
   logout.action='/mistakehub/auth/google/logout'
   logout.method='post'
   add(logout,'button',t('退出教师账号','Sign out'))
-  const body=add(panel,'div','')
-  async function load(fn){
-   body.replaceChildren()
-   const note=add(body,'p',t('正在读取…','Loading…'))
-   try{await fn();note.remove()}
-   catch(e){
+  panel.classList.add('finder')
+  const bar=add(panel,'div','')
+  bar.className='toolbar'
+  const trail=add(bar,'div','')
+  trail.className='trail'
+  bar.append(logout)
+  const btn=(parent,label,fn)=>{
+   const b=add(parent,'button',label)
+   b.type='button'
+   b.className='plain'
+   b.onclick=fn
+   return b
+  }
+  const columns=add(panel,'div','')
+  columns.className='columns'
+  const titles=[t('班级','Classes'),t('作业','Assignments'),t('学生提交','Submissions'),t('附件预览','Preview')]
+  const panes=titles.map((title,i)=>{
+   const node=add(columns,'section','')
+   node.className='pane'
+   node.tabIndex=-1
+   node.setAttribute('aria-label',title)
+   return node
+  })
+  const selected=[]
+  let generation=0
+  function show(i){
+   columns.dataset.level=i
+   panes.forEach((node,j)=>node.classList.toggle('current',i===j))
+   trail.replaceChildren()
+   for(let j=0;j<=i;j++){
+    if(j)add(trail,'span','›')
+    const label=j?selected[j-1]:titles[0]
+    btn(trail,label,()=>show(j)).title=label
+   }
+   if(matchMedia('(max-width:800px)').matches)panes[i].focus({preventScroll:true})
+  }
+  function reset(i,count){
+   const p=panes[i]
+   p.replaceChildren()
+   p.scrollTop=0
+   add(p,'h2',titles[i]+(count==null?'':' · '+count))
+   return add(p,'div','')
+  }
+  function hint(p,label){
+   const note=add(p,'p',label)
+   note.className='hint'
+   note.setAttribute('role','status')
+  }
+  function clearFrom(i){
+   selected.length=i
+   const hints=['',t('选择班级查看作业','Select a class'),t('选择作业查看提交记录','Select an assignment'),t('选择学生查看附件','Select a student')]
+   for(let j=i+1;j<4;j++)hint(reset(j),hints[j])
+  }
+  function choose(parent,i,label,fn){
+   const b=btn(parent,'',()=>{
+    parent.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+    selected[i]=label
+    load(i+1,fn)
+   })
+   b.className='plain pick'
+   b.innerHTML=icon(i?'mistakes':'homework')
+   add(b,'span',label)
+  }
+  async function load(i,fn){
+   const attempt=++generation
+   clearFrom(i)
+   const body=reset(i)
+   show(i)
+   hint(body,t('正在读取…','Loading…'))
+   try{
+    const paint=await fn()
+    if(attempt===generation)paint()
+   }catch(e){
+    if(attempt!==generation)return
     body.replaceChildren()
-    if(e.message==='401')return classroomExpired()
+    if(e.message==='401'){
+     add(body,'a',t('登录过期，重新连接','Session expired. Reconnect')).href=signIn
+     return
+    }
     const labels={courses:t('班级','Courses'),students:t('学生名单','Roster'),work:t('作业','Assignments'),submissions:t('提交记录','Submissions'),teacher:t('任教身份','Teacher membership')}
     const hint=e.reason==='disabled'?t('请在 OAuth 客户端所属项目启用 Google Classroom API。','Enable Classroom API in the OAuth client project.'):
      e.reason==='permission'?t('Google 提示该项读取权限不足，请重新授权。','Google reported insufficient access. Reconnect to grant read access.'):
@@ -242,49 +371,145 @@ async function classroom(){
      reconnect.className='btn primary actions'
      reconnect.href=signIn+(en?'&':'?')+'consent=1'
     }
-    add(body,'button',t('重试','Retry')).onclick=()=>load(fn)
-    add(body,'button',t('班级列表','Courses')).onclick=()=>load(courses)
+    btn(body,t('重试','Retry'),()=>load(i,fn))
    }
-  }
-  function classroomExpired(){
-   add(body,'a',t('登录过期，重新连接','Session expired. Reconnect')).href=signIn
-  }
-  const button=(label,fn)=>{
-   const b=add(body,'button',label)
-   b.style.cssText='display:block;margin:16px 0;text-align:left;overflow-wrap:anywhere'
-   b.onclick=()=>load(fn)
   }
   async function courses(){
    const all=await list('courses','courses')
-   add(body,'h2',t('任教中的班级','Active classes')+' · '+all.length)
-   for(const c of all)button([c.name,c.section].filter(Boolean).join(' · '),()=>course(c))
+   return ()=>{
+    const box=reset(0,all.length)
+    if(!all.length)hint(box,t('没有活跃班级','No active classes'))
+    for(const c of all)choose(box,0,[c.name,c.section].filter(Boolean).join(' · '),()=>course(c))
+   }
   }
   async function course(c){
    const [people,work]=await Promise.all([list('students','students',{course:c.id}),list('work','courseWork',{course:c.id})])
-   button(t('← 全部班级','← Courses'),courses)
-   add(body,'h2',c.name)
    const names=new Map(people.map(p=>[p.userId,p.profile?.name?.fullName]))
-   const details=add(body,'details','')
-   add(details,'summary',t('学生','Students')+' · '+names.size)
-   for(const name of names.values())add(details,'p',name)
-   add(body,'h3',t('作业','Assignments')+' · '+work.length)
-   for(const w of work)button(w.title,async()=>{
-    const rows=await list('submissions','studentSubmissions',{course:c.id,work:w.id})
-    button('← '+c.name,()=>course(c))
-    add(body,'h2',w.title+' · '+rows.length)
-    for(const s of rows){
-     const row=add(body,'section','')
-     row.className='head actions'
-     const state={NEW:'尚未开始',CREATED:'已创建',TURNED_IN:'已提交',RETURNED:'已发还',RECLAIMED_BY_STUDENT:'已撤回'}
-     add(row,'h3',(names.get(s.userId)||t('未匹配','Unmatched'))+' · '+(en?s.state.replaceAll('_',' '):state[s.state]||s.state))
-     external(row,s.alternateLink,'Classroom')
-     for(const a of s.assignmentSubmission?.attachments||[]){
-      if(a.driveFile)external(add(row,'p',''),a.driveFile.alternateLink,a.driveFile.title||'Drive')
-     }
-    }
-   })
+   return ()=>{
+    const box=reset(1,work.length)
+    const roster=add(box,'details','')
+    add(roster,'summary',t('学生名单','Roster')+' · '+people.length)
+    for(const name of names.values())add(roster,'div',name)
+    if(!work.length)hint(box,t('暂无作业','No assignments'))
+    for(const w of work)choose(box,1,w.title,()=>submissions(c,w,names))
+   }
   }
-  await load(courses)
+  const states={NEW:t('尚未开始','Not started'),CREATED:t('已创建','Created'),TURNED_IN:t('已提交','Turned in'),RETURNED:t('已发还','Returned'),RECLAIMED_BY_STUDENT:t('已撤回','Reclaimed')}
+  async function submissions(c,w,names){
+   const items=await list('submissions','studentSubmissions',{course:c.id,work:w.id})
+   const rows=items.map(s=>{
+    const files=(s.assignmentSubmission?.attachments||[]).map(a=>a.driveFile).filter(Boolean)
+    return {name:names.get(s.userId)||t('未匹配','Unmatched'),state:s.state,files,count:files.length,href:s.alternateLink}
+   })
+   return ()=>table(rows)
+  }
+  function table(rows){
+   const box=reset(2,rows.length)
+   if(!rows.length)return hint(box,t('暂无提交记录','No submission records'))
+   const tools=add(box,'div','')
+   tools.className='tools'
+   const search=add(tools,'input','')
+   search.type='search'
+   search.placeholder=t('搜索学生','Find student')
+   search.setAttribute('aria-label',search.placeholder)
+   const filter=add(tools,'select','')
+   filter.setAttribute('aria-label',t('按状态筛选','Filter status'))
+   filter.add(new Option(t('全部状态','All states'),''))
+   for(const key of new Set(rows.map(r=>r.state)))filter.add(new Option(states[key]||key,key))
+   const grid=add(box,'table','')
+   grid.setAttribute('aria-label',titles[2])
+   const header=grid.createTHead().insertRow()
+   const body=grid.createTBody()
+   let sort='count',direction=-1,active=null
+   const cols=['name','state','count']
+   const labels=[t('学生','Student'),t('状态','Status'),t('附件','Files')]
+   const buttons=cols.map(key=>{
+    const th=add(header,'th','')
+    th.scope='col'
+    return btn(th,'',()=>{
+     direction=key===sort?-direction:1
+     sort=key
+     draw()
+    })
+   })
+   function draw(){
+    buttons.forEach((b,i)=>{
+     const on=sort===cols[i]
+     b.textContent=labels[i]+(on?(direction===1?' ↑':' ↓'):'')
+     b.parentElement.setAttribute('aria-sort',on?(direction===1?'ascending':'descending'):'none')
+    })
+    body.replaceChildren()
+    const visible=rows.filter(r=>(!filter.value||r.state===filter.value)&&r.name.toLowerCase().includes(search.value.trim().toLowerCase()))
+    visible.sort((a,b)=>direction*(sort==='count'?a.count-b.count:String(a[sort]).localeCompare(b[sort],en?'en':'zh')))
+    if(active&&!visible.includes(active)){
+     if(columns.dataset.level==='3')show(2)
+     active=null
+     hint(reset(3),t('选择学生查看附件','Select a student'))
+    }
+    if(!visible.length){
+     const cell=body.insertRow().insertCell()
+     cell.colSpan=3
+     hint(cell,t('没有匹配的学生','No matches'))
+    }
+    for(const r of visible){
+     const tr=body.insertRow()
+     const b=btn(tr.insertCell(),r.name,()=>{
+      active=r
+      for(const row of body.rows){
+       row.classList.toggle('selected',row===tr)
+       row.querySelector('button').setAttribute('aria-pressed',String(row===tr))
+      }
+      selected[2]=r.name
+      preview(r)
+      show(3)
+     })
+     tr.onclick=e=>{if(!b.contains(e.target))b.click()}
+     b.setAttribute('aria-pressed',String(active===r))
+     if(active===r)tr.className='selected'
+     add(tr.insertCell(),'span',states[r.state]||r.state).className='state '+r.state
+     tr.insertCell().textContent=r.count
+    }
+   }
+   search.oninput=filter.onchange=draw
+   draw()
+  }
+  function preview(r){
+   const box=reset(3,r.count)
+   box.className='fileview'
+   add(box,'h3',r.name)
+   external(box,r.href,'Classroom')
+   if(!r.count)return hint(box,t('暂无 Drive 附件','No Drive attachments'))
+   const controls=add(box,'div','')
+   controls.className='tools'
+   let index=0
+   const prev=btn(controls,t('‹ 上一份','‹ Prev'),()=>open(index-1))
+   const counter=add(controls,'span','')
+   counter.setAttribute('aria-live','polite')
+   const next=btn(controls,t('下一份 ›','Next ›'),()=>open(index+1))
+   const view=add(box,'div','')
+   const picks=r.files.map((f,i)=>btn(box,f.title||'Drive '+(i+1),()=>open(i)))
+   function open(i){
+    index=i
+    panes[3].scrollTop=0
+    const f=r.files[i]
+    counter.textContent=(i+1)+' / '+r.count
+    prev.disabled=i===0
+    next.disabled=i===r.count-1
+    picks.forEach((b,j)=>{b.className='plain pick';b.setAttribute('aria-pressed',String(i===j))})
+    view.replaceChildren()
+    if(/^[A-Za-z0-9_-]+$/.test(f.id||'')){
+     const frame=add(view,'iframe','')
+     frame.title=f.title||'Drive'
+     frame.referrerPolicy='no-referrer'
+     frame.src='https://drive.google.com/file/d/'+f.id+'/preview'
+    }
+    external(view,f.alternateLink,t('在 Google Drive 中打开','Open in Google Drive'))
+    add(view,'small',t('预览受限时，请使用教师账号打开原件。','If blocked, open the original with your teacher account.'))
+   }
+   open(0)
+  }
+  await load(0,courses)
+
  }catch(e){failure(e,classroom)}
 }
 function render(){
