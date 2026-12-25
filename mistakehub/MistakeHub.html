@@ -125,6 +125,17 @@ main:has(.finder){width:min(1540px,96%);padding-top:22px}
 .finder th,.finder td{padding:6px 3px}
 .finder button{min-height:42px}
 }
+#account{position:relative;z-index:10;white-space:nowrap}
+#account summary{list-style:none;cursor:pointer}
+#account summary::-webkit-details-marker{display:none}
+#account .sheet{position:absolute;right:0;top:calc(100% + 10px);padding:14px;min-width:160px;display:grid;gap:12px}
+#account .sheet a{padding:6px}
+#account button{width:100%}
+#app.signin{max-width:460px;margin:7vh auto;text-align:center}
+.signin .actions{margin:24px auto 4px}
+.signin .sheet{padding:32px 20px}
+@media(max-width:1100px){.wrap{flex-wrap:wrap;padding:12px 0;gap:8px}nav{order:3;width:100%;justify-content:space-between}}
+@media(max-width:540px){#bar>.flex{gap:5px}#bar .brand{font-size:18px;gap:5px}#bar .logo{width:21px;height:28px}#bar .btn,#bar .icon{padding:9px 7px;font-size:13px}#bar>.flex{margin-left:auto}}
 </style>
 <header><div class="wrap" id="bar"></div></header>
 <main><div id="app"></div><footer class="flex between" id="foot"></footer></main>
@@ -204,7 +215,22 @@ const first=records.findIndex(r=>!r.done)
 const index=q.get('item')==='1'?1:q.get('item')==='0'?0:Math.max(0,first)
 const nav=k=>'<a href="'+url(k)+'" '+(route===k?'aria-current="page"':'')+'>'+icon(k)+pages[k][en]+'</a>'
 $('bar').innerHTML='<a class="brand" href="'+url()+'"><span class="logo"></span>MistakeHub</a><nav>'+Object.keys(pages).slice(0,6).map(nav).join('')+'</nav><div class="flex"><a class="icon" aria-label="'+pages.settings[en]+'" href="'+url('settings')+'">'+icon('settings')+'</a><a class="btn" href="'+url(route,route==='review'?index:null,1-en)+'">'+t('EN','中文')+'</a></div>'
-$('foot').innerHTML='<span>'+t('样例工作区 · 仅在当前标签页暂存，请勿填写真实学生信息。','Demo · Tab-only storage. Do not enter real student data.')+'</span><a class="link" href="'+url('login')+'">'+pages.login[en]+' ↗</a>'
+const account=document.createElement('div')
+account.id='account'
+$('bar').lastElementChild.append(account)
+const entry=()=>account.innerHTML='<a class="btn" href="'+url('login')+'">'+t('登录','Sign in')+'</a>'
+entry()
+const statusPromise=fetch('/mistakehub/api/classroom/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+statusPromise.then(status=>{
+ if(!status?.connected)return
+ account.innerHTML='<details><summary class="btn">'+t('教师 ▾','Teacher ▾')+'</summary><div class="sheet"><a href="'+url('classroom')+'">'+pages.classroom[en]+'</a><form method="post" action="/mistakehub/auth/google/logout?lang='+t('zh','en')+'"><button>'+t('退出登录','Sign out')+'</button></form></div></details>'
+ const menu=account.querySelector('details')
+ document.addEventListener('click',e=>{if(!account.contains(e.target))menu.open=false})
+ document.addEventListener('keydown',e=>{
+  if(menu.open&&e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}
+ })
+})
+$('foot').innerHTML='<span>'+t('样例工作区 · 仅在当前标签页暂存，请勿填写真实学生信息。','Demo · Tab-only storage. Do not enter real student data.')+'</span><a class="link" href="'+url('verify')+'">'+pages.verify[en]+' ↗</a>'
 const action='<a class="btn primary" href="'+url('review',Math.max(first,0))+'">'+(n===2?t('查看复核记录','View reviews'):n?t('继续复核','Continue review'):t('开始复核','Start review'))+icon('arrow')+'</a>'
 const mark=i=>'<span class="mark '+(records[i].done?'ok':'')+'">'+(records[i].done?t('已复核','Reviewed'):t('待复核','Pending'))+'</span>'
 const row=(d,i)=>{
@@ -261,32 +287,43 @@ async function classroom(){
  function failure(err,retry){
   if(err.message==='401'){
    message(t('登录已过期。','Session expired.'))
-   add(panel,'a',t('重新授权','Reconnect')).href=signIn
+   add(panel,'a',t('重新授权','Reconnect')).href=url('login')
   }else message(err.message==='403'?t('请检查 Classroom API、教师身份及只读权限。','Check the Classroom API, teacher role and read permissions.'):t('加载失败，请稍后重试。','Unable to load. Try again shortly.'),retry)
  }
  message(t('检查连接中…','Checking connection…'))
  try{
-  const status=await request('status')
-  if(!status.ready)return message(t('尚未配置完整的 Google OAuth 凭据。配置后请重试。','Google OAuth setup is incomplete. Retry after configuration.'),classroom)
-  if(!status.connected){
+  const status=await statusPromise
+  if(!status)return message(t('无法检查登录状态。','Cannot check sign-in status.'),()=>location.reload())
+  if(route==='login'){
+   app.classList.add('signin')
+   $('foot').textContent=t('仅限已获授权的教师账号。','Authorized teachers only.')
+  }
+  if(!status.ready)return message(t('尚未配置完整的 Google OAuth 凭据。配置后请重试。','Google OAuth setup is incomplete. Retry after configuration.'),()=>location.reload())
+  if(!status.connected&&route==='classroom'){
+   location.replace(url('login'))
+   return
+  }
+  if(route==='login'&&status.connected&&!q.has('consent')&&!q.has('error')){
+   message(t('已使用 Google 登录。','Signed in with Google.'))
+   const go=add(panel,'a',t('进入教师课堂','Open Classroom'))
+   go.href=url('classroom')
+   go.className='btn primary actions'
+   return
+  }
+  if(route==='login'){
    const errors={scope:t('上次连接未完成，请重新连接。','Previous connection incomplete. Please reconnect.'),exchange:t('Google 凭据交换失败，请检查网页客户端与回调地址。','Token exchange failed. Check OAuth client and redirect URI.'),account:t('请使用指定教师账号。','Use the designated teacher account.'),cancel:t('授权已取消。','Authorization cancelled.')}
    message(q.has('error')?(errors[q.get('error')]||t('授权未完成，请重新连接。','Authorization failed. Reconnect.')):t('只读查看任教班级、学生名单和提交记录。','View your classes, rosters and submissions with read-only access.'))
-   const a=add(panel,'a',t('连接 Google Classroom','Connect Google Classroom'))
+   const a=add(panel,'a',t('使用 Google 登录','Sign in with Google'))
    a.className='btn primary actions'
-   a.href=signIn
+   a.href=signIn+(q.has("consent")?(en?"&":"?")+"consent=1":"")
    return
   }
   panel.replaceChildren()
-  const logout=add(panel,'form','')
-  logout.action='/mistakehub/auth/google/logout'
-  logout.method='post'
-  add(logout,'button',t('退出教师账号','Sign out'))
-  panel.classList.add('finder')
   const bar=add(panel,'div','')
   bar.className='toolbar'
   const trail=add(bar,'div','')
   trail.className='trail'
-  bar.append(logout)
+
   const btn=(parent,label,fn)=>{
    const b=add(parent,'button',label)
    b.type='button'
@@ -357,7 +394,7 @@ async function classroom(){
     if(attempt!==generation)return
     body.replaceChildren()
     if(e.message==='401'){
-     add(body,'a',t('登录过期，重新连接','Session expired. Reconnect')).href=signIn
+     add(body,'a',t('登录过期，重新连接','Session expired. Reconnect')).href=url('login')
      return
     }
     const labels={courses:t('班级','Courses'),students:t('学生名单','Roster'),work:t('作业','Assignments'),submissions:t('提交记录','Submissions'),teacher:t('任教身份','Teacher membership')}
@@ -369,7 +406,7 @@ async function classroom(){
     if(e.message==='403'&&e.reason!=='disabled'){
      const reconnect=add(body,'a',t('重新授权 Google Classroom','Reconnect Google Classroom'))
      reconnect.className='btn primary actions'
-     reconnect.href=signIn+(en?'&':'?')+'consent=1'
+     reconnect.href=url('login')+(en?'&':'?')+'consent=1'
     }
     btn(body,t('重试','Retry'),()=>load(i,fn))
    }
@@ -513,9 +550,9 @@ async function classroom(){
  }catch(e){failure(e,classroom)}
 }
 function render(){
- if(route==='classroom')return classroom()
+ if(route==='classroom'||route==='login')return classroom()
  if(route==='review')return review()
- if(route==='login')return verification()
+ if(route==='verify')return verification()
  if(route==='settings'){
   app.innerHTML=heading+'<section class="sheet"><div class="flex between head"><h2>'+t('界面语言','Language')+'</h2><a class="btn" href="'+url(route,null,1-en)+'">'+t('切换至英文','Switch to Chinese')+'</a></div><div class="flex between actions"><p>'+t('清除本标签页的样例修改与复核状态。','Clear edits and review progress in this tab.')+'</p><button id="reset">'+t('重置样例','Reset demo')+'</button></div></section>'
   app.insertAdjacentHTML('beforeend','<a class="btn primary actions" href="'+url('classroom')+'">Google Classroom →</a>')
