@@ -20,5 +20,9 @@
       "enabled": true
     }
   },
-  "previews": {}
+  "previews": {
+    "vars": {
+      "TURNSTILE_HOSTNAMES": "cursor-mistake-collection-preview-6b4b-student-git-record.cloudflare-aoi.workers.dev"
+    }
+  }
 }
