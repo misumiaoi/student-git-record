@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MistakeHub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#192941;font:16px/1.6 system-ui,sans-serif}header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{background:white;padding:14px 5%;border-bottom:1px solid #dde2ea}b{font-size:20px;letter-spacing:-.6px}b span,small{color:#3159bf}main{width:min(1120px,92%);margin:36px auto}button,select{padding:10px 14px;border:1px solid #d7deea;border-radius:8px;background:white;font:inherit;color:inherit;cursor:pointer}button:hover{border-color:#3159bf}article{display:grid;grid-template-columns:1.35fr 1fr;border:1px solid #dce1ea;background:white;border-radius:14px;overflow:hidden;margin:20px 0}aside,form{padding:clamp(16px,3vw,36px);min-width:0}aside{background:#e7ecf3}figure{background:repeating-linear-gradient(white 0 39px,#dbe3f0 39px 40px);margin:28px 0;padding:40px 6%;box-shadow:0 4px 15px #1a305314;line-height:40px;font-family:serif}em{font-size:21px;color:#254990}strong{color:#b93238}label{display:block;margin:16px 0;color:#53617a;font-size:14px}input{display:block;padding:11px;width:100%;border-radius:6px;border:1px solid #ced6e2;font:16px system-ui;color:#152943;margin-top:5px}#save{background:#274fc0;color:white}h1,h2{margin:6px 0}p{color:#52627a}output{color:#17614b} @media(max-width:760px){article{display:block}main{margin:18px auto}figure{padding:20px 5%;margin:12px 0}}
+</style>
+<header><b><span>◩</span> MistakeHub</b><small id="demo"></small><button id="lang">EN</button></header>
+<main><section><h1 id="title"></h1><select id="pick" aria-label="学生 Student"><option>Amy · 日本語</option><option>Jason · English</option></select></section>
+<article><aside><section><b id="source"></b><small>01 / 01</small></section><figure id="paper"></figure><p id="note"></p></aside>
+<form id="review"><small id="status"></small><h2 id="topic"></h2><label><span id="orig"></span><input required id="a"></label><label><span id="correct"></span><input required id="c"></label><label><span id="tag"></span><input required id="t"></label><footer><button id="next" type="button"></button><button id="save"></button></footer></form></article>
+<output id="msg" role="status"></output></main>
+<script>
+const el=id=>document.getElementById(id),data=[['に','で','助詞 · に / で','図書館（　）勉強します。'],['go','went','Past simple','Yesterday I ___ to school.']],fields=['a','c','t'],done=[false,false];
+let en=0,i=0;
+function render(){
+document.documentElement.lang=en?'en':'zh';
+for(const [key,pair] of Object.entries({lang:['EN','中文'],demo:['交互样稿 · 仅本页有效','Demo · Temporary changes'],title:['错题复核','Review mistakes'],source:['作业摘录 · 模拟','Sample worksheet'],note:['蓝色为原答，红色为学生自行订正。','Blue shows the original answer. Red shows the student’s correction.'],orig:['学生原答','Original answer'],correct:['学生订正','Self-correction'],tag:['知识点','Topic'],next:['切换学生','Switch student'],save:['确认并继续','Confirm & continue'],status:done[i]?['已复核','Reviewed']:['待复核','Pending review'],topic:[i?'过去式':'动作发生的场所',i?'Simple past':'Place of action']}))el(key).textContent=pair[en];
+el('pick').selectedIndex=i;
+el('paper').innerHTML=i?'English · Unit 04<br>07. Yesterday I ___ to school.<br><em>go</em>　<strong>×　went</strong>':'日本語 · 第 5 課<br>03. 図書館（　）勉強します。<br><em>に</em>　<strong>×　で</strong>';
+fields.forEach((id,j)=>el(id).value=data[i][j]);el('msg').textContent=(en?'Reviewed ':'已复核 ')+done.filter(Boolean).length+' / 2'}
+fields.forEach((id,j)=>el(id).oninput=e=>{data[i][j]=e.target.value;done[i]=false;el('status').textContent=en?'Pending review':'待复核';el('msg').textContent=''});
+el('lang').onclick=()=>{en=1-en;render()};el('pick').onchange=e=>{i=e.target.selectedIndex;render()};el('next').onclick=()=>{i=1-i;render()};el('review').onsubmit=e=>{e.preventDefault();done[i]=true;if(!done[1-i])i=1-i;render()};render()
+</script></html>
