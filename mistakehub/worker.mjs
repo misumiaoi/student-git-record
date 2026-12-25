@@ -3,7 +3,7 @@ const base='/mistakehub'
 const pages={
   '':['工作台','Desk'],students:['学生','Students'],homework:['作业','Homework'],
   review:['复核','Review'],mistakes:['错题本','Notebook'],analytics:['学情','Insights'],
-  settings:['设置','Settings'],login:['人机验证','Verification'],classroom:['教师课堂','Classroom']
+  settings:['设置','Settings'],login:['教师登录','Teacher sign-in'],verify:['人机验证','Verification'],classroom:['教师课堂','Classroom']
 }
 const site='https://kitaku.org'
 const auth=base+'/auth/google'
@@ -56,7 +56,7 @@ async function google(req,env,url){
  const connected=!!session?.token&&session.email===env.MH_TEACHER_EMAIL.toLowerCase()
  if(path===api+'/status')return json({ready,connected})
  if(path===auth+'/logout'&&req.method==='POST'&&req.headers.get('origin')===site)
-  return redirect(base+'/classroom',cookie('session','',0),cookie('state','',0))
+  return redirect(base+'/login?lang='+(url.searchParams.get('lang')==='en'?'en':'zh'),cookie('session','',0),cookie('state','',0))
  if(!ready)return json({error:'setup'},503)
  if(req.method!=='GET')return json({},405)
  if(path===auth){
@@ -69,7 +69,7 @@ async function google(req,env,url){
  if(path===auth+'/callback'){
   const flow=await openCookie(req,env,'state')
   const back=base+'/classroom?lang='+(flow?.lang||'zh')
-  const fail=why=>redirect(back+'&error='+why,cookie('state','',0))
+  const fail=why=>redirect(back.replace('/classroom?','/login?')+'&error='+why,cookie('state','',0))
   if(!flow||flow.state!==url.searchParams.get('state'))return fail('state')
   if(!url.searchParams.get('code'))return fail('cancel')
   try{
