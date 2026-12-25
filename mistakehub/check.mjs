@@ -8,8 +8,10 @@ for(const route of ['','/','/login','/students','/review','/mistakes','/analytic
   const r=await worker.fetch(new Request(origin+'/mistakehub'+route+lang),{})
   assert.equal(r.status,200)
   const html=await r.text()
+  assert.ok(html.includes('const route='+JSON.stringify(route.slice(1))))
+  assert.ok(html.includes('lang="'+(lang?'en':'zh')+'"'))
   assert.match(html,/aria-current/)
-  for(const s of html.matchAll(/<script>(.*?)<\/script>/gs)) new Function(s[1])
+  for(const s of html.matchAll(/<script>([\s\S]*?)<\/script>/gs)) new Function(s[1])
  }
 }
 for(const route of ['/','/maimai-queue','/mistakehub/unknown','/mistakehub2'])assert.equal((await worker.fetch(new Request(origin+route),{})).status,404)
